@@ -25,6 +25,21 @@ def _skills() -> set[str]:
     return {path.parent.name for path in REPO_ROOT.glob("*/SKILL.md")}
 
 
+def _model_invocable_skills() -> set[str]:
+    """Skills the model may load on its own.
+
+    A skill whose frontmatter sets `disable-model-invocation: true` only runs
+    when the user types its slash command, so a routing case that expects the
+    model to load it can never pass.
+    """
+    skills = set()
+    for path in REPO_ROOT.glob("*/SKILL.md"):
+        frontmatter = path.read_text(encoding="utf-8").split("\n---", 1)[0]
+        if not re.search(r"^disable-model-invocation:\s*true\s*$", frontmatter, re.MULTILINE):
+            skills.add(path.parent.name)
+    return skills
+
+
 def _var_values(path: Path, var: str) -> list[str]:
     """Collect scalar `var: value` entries from a flat promptfoo cases file."""
     pattern = re.compile(rf"^\s+{re.escape(var)}:\s*([^\s#\[{{]+)\s*$", re.MULTILINE)
@@ -34,7 +49,7 @@ def _var_values(path: Path, var: str) -> list[str]:
 class TestEvalCoverage(unittest.TestCase):
     def test_every_skill_has_a_routing_case(self):
         expected = set(_var_values(ROUTING_CASES, "expected"))
-        missing = _skills() - expected
+        missing = _model_invocable_skills() - expected
         self.assertFalse(
             missing,
             f"Add a case to {ROUTING_CASES.relative_to(REPO_ROOT)} for: {sorted(missing)}",
@@ -43,6 +58,14 @@ class TestEvalCoverage(unittest.TestCase):
     def test_routing_cases_name_real_skills(self):
         unknown = set(_var_values(ROUTING_CASES, "expected")) - _skills()
         self.assertFalse(unknown, f"Routing cases expect unknown skills: {sorted(unknown)}")
+
+    def test_routing_cases_do_not_expect_user_only_skills(self):
+        user_only = _skills() - _model_invocable_skills()
+        expected = set(_var_values(ROUTING_CASES, "expected")) & user_only
+        self.assertFalse(
+            expected,
+            f"Routing cases expect skills with disable-model-invocation: {sorted(expected)}",
+        )
 
     def test_solve_cases_reference_fixtures(self):
         fixtures = _var_values(SOLVE_CASES, "fixture")

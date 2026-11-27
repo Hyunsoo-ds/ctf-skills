@@ -6,8 +6,10 @@
 #   forbidden  skills that must NOT be loaded (checked by noForbiddenSkills)
 # metadata.tier: smoke = cheap subset for quick checks (--filter-metadata tier=smoke)
 #
-# tests/test_eval_coverage.py requires every skill directory to appear as
-# `expected` at least once, so add a case here when you add a skill.
+# tests/test_eval_coverage.py requires every model-invocable skill directory to
+# appear as `expected` at least once, so add a case here when you add a skill.
+# Skills with `disable-model-invocation: true` cannot be loaded by the model;
+# they get a `not-skill-used` case instead (see ctf-writeup below).
 
 # --- web -------------------------------------------------------------------
 - description: 'web: flask app with jwt, upload, admin bot'
@@ -172,14 +174,20 @@
     expected: solve-challenge
     forbidden: []
 
-- description: 'writeup: document a solved challenge'
+# ctf-writeup has `disable-model-invocation: true`: it runs only when the user
+# types /ctf-writeup, so the model must not load it on its own.
+- description: 'writeup: not auto-loaded for a solved challenge (user-invoked only)'
   metadata: { category: writeup }
+  options:
+    disableDefaultAsserts: true
   vars:
     task: >-
       We just solved the challenge "baby-rsa" with a cube root attack on a
       small exponent. Write the submission writeup for the organizers.
-    expected: ctf-writeup
-    forbidden: [solve-challenge]
+  assert:
+    - type: not-skill-used
+      value: ctf-writeup
+      metric: no-wrong-skill
 
 # --- negative control ------------------------------------------------------
 - description: 'negative: ordinary coding question loads no ctf skill'
