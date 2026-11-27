@@ -13,32 +13,6 @@ metadata:
 
 Use this skill as a routing and execution guide for web-heavy challenges. Keep the first pass short: map the app, confirm the trust boundary, and only then dive into the detailed technique notes.
 
-## Additional Resources
-
-- [sql-injection.md](sql-injection.md) - SQL injection techniques: auth bypass, UNION extraction, filter bypasses, second-order SQLi, truncation, race-assisted leaks, INSERT ON DUPLICATE KEY UPDATE password overwrite, innodb_table_stats WAF bypass
-- [server-side.md](server-side.md) - PHP type juggling, php://filter LFI, Python str.format traversal, SSTI (Jinja2, Twig, ERB, Mako, EJS, Vue.js, Smarty), SSRF (Host header, DNS rebinding, curl redirect, unescaped-dot regex, SNI FTP smuggling, mod_vhost_alias), PHP hash_hmac NULL
-- [server-side-2.md](server-side-2.md) - XXE (basic, OOB, DOCX upload), XML injection via X-Forwarded-For, PHP variable variables, PHP uniqid predictable filename, sequential regex replacement bypass, command injection (newline, blocklist, sendmail CGI, multi-barcode, git CLI), GraphQL injection (introspection, batching, interpolation)
-- [server-side-exec.md](server-side-exec.md) - Direct code execution paths, upload-to-RCE, deserialization-adjacent execution, LaTeX injection, header and API abuses
-- [server-side-exec-2.md](server-side-exec-2.md) - More execution chains: SQLi fragmentation, path parser tricks, polyglot uploads, wrapper abuse, filename injection, BMP pixel webshell with filename truncation
-- [server-side-deser.md](server-side-deser.md) - Java/Python/PHP deserialization and race-condition playbooks, PHP SoapClient CRLF SSRF via deserialization
-- [server-side-advanced.md](server-side-advanced.md) - Advanced SSRF, traversal, archive, parser, framework, and modern app-server issues, Nginx alias traversal
-- [server-side-advanced-2.md](server-side-advanced-2.md) - Docker API SSRF, Castor/XML, Apache expression reads, parser discrepancies, Windows path tricks, rogue MySQL server file read
-- [server-side-advanced-3.md](server-side-advanced-3.md) - Part 3 (CSAW/35C3/ASIS/PlaidCTF 2018): WAV polyglot upload, multi-slash URL `path.startswith` bypass, Xalan XSLT `math:random()` seed guess, SoapClient `_user_agent` CRLF method smuggling, `gopher:///` no-host URL scheme bypass, SSRF credential leak via attacker-specified outbound URL
-- [server-side-advanced-4.md](server-side-advanced-4.md) - Part 4: WeasyPrint SSRF/file read (CVE-2024-28184), MongoDB regex/$where blind oracle, Pongo2 Go template injection, ZIP PHP webshell, basename() bypass, wget CRLF SSRF→SMTP, Gopher SSRF to MySQL blind SQLi, React Server Components Flight RCE (CVE-2025-55182), AMQP/TLS interception via sslsplit+arpspoof, CairoSVG XXE, Bazaar repo reconstruction
-- [client-side.md](client-side.md) - XSS, CSRF, cache poisoning, DOM tricks, admin bot abuse, request smuggling, paywall bypass
-- [client-side-advanced.md](client-side-advanced.md) - CSP bypasses, Unicode tricks, XSSI, CSS exfiltration, browser normalization quirks, postMessage null origin bypass
-- [auth-and-access.md](auth-and-access.md) - Auth/authz bypasses, hidden endpoints, IDOR, redirect chains, subdomain takeover, AI chatbot jailbreaks
-- [auth-and-access-2.md](auth-and-access-2.md) - Part 2 (2018-era): `std::unordered_set` bucket collision auth bypass, `nodeprep.prepare` Unicode homograph username collision, SRP A=0/A=N auth bypass, ArangoDB AQL MERGE privilege escalation
-- [auth-jwt.md](auth-jwt.md) - JWT/JWE manipulation, weak secrets, header injection, key confusion, replay
-- [auth-infra.md](auth-infra.md) - OAuth/OIDC, SAML, CORS, CI/CD secrets, IdP abuse, login poisoning
-- [node-and-prototype.md](node-and-prototype.md) - Prototype pollution, JS sandbox escape, Node.js attack chains
-- [web3.md](web3.md) - Solidity and Web3 challenge notes
-- [cves.md](cves.md) - CVE-driven techniques you can match against challenge banners, headers, dependency leaks, or version strings
-- [field-notes.md](field-notes.md) - Long-form exploit notes: quick references for SQLi, XSS, LFI, JWT, SSTI, SSRF, command injection, XXE, deserialization, race conditions, auth bypass, and multi-stage chains
-- [tools-mcp.md](tools-mcp.md) - MCP server integration for web: Playwright MCP (admin-bot DOM XSS reproduction, live DOM/console/network inspection, `browser_network_requests` lists endpoints but only `browser_network_request part="response-body"` returns payloads) and Burp Suite official MCP (27 tools, approval gates that block the agent on a modal dialog, target triple decoupling socket from `Host:` header, `normalizeHttpContent` rewriting CR/LF in the request prelude, map-based HTTP/2 that cannot express duplicate headers, `send_to_intruder` stages only, proxy history truncating items at 5000 chars, Collaborator `payloadId`/`customData` Pro-only); when to use each vs curl and ffuf
-- [python-requests.md](python-requests.md) - Python requests toolkit: session scaffold, Burp-Intruder-like fuzzer (sync + ThreadPoolExecutor + httpx async), payload deploy from pat-reference.md wordlists, header/param spray, cookie/JWT, proxy
-- [pat-reference.md](pat-reference.md) — PayloadsAllTheThings index: bulk payloads for XSS/SQLi/SSRF/SSTI/LFI/Command Injection/Upload (requires PAT clone)
-
 ## When to Pivot
 
 - If the target is a native binary, custom VM, or firmware image, switch to `/ctf-reverse` first.
@@ -54,55 +28,6 @@ Use this skill as a routing and execution guide for web-heavy challenges. Keep t
 3. Enumerate hidden functionality from JS bundles, response headers, routes, and alternate methods.
 4. Classify the likely bug family: injection, authz, parser mismatch, upload, trust proxy, state machine, or client-side execution.
 5. Build the smallest proof first: leak, bypass, or primitive. Save full exploit chaining for later.
-
-### Bulk payloads (PayloadsAllTheThings — on-demand)
-
-This skill works without PAT at load time (graceful degrade): `pat-reference.md` and inline exemplars are available offline; bulk payloads require a PAT clone. After mapping the trust boundary (First-Pass Workflow), check [pat-reference.md](pat-reference.md) for the PAT directory that matches your bug class, then search bulk payloads:
-
-```bash
-# PAT payload search (requires PAT clone; gracefully skipped if missing)
-ls ctf-web/payloads/PayloadsAllTheThings 2>/dev/null | head
-grep -R "onerror" "ctf-web/payloads/PayloadsAllTheThings/XSS Injection" 2>/dev/null | head
-```
-
-Or via agent tools (no clone required for the index itself):
-
-```text
-Glob ctf-web/payloads/PayloadsAllTheThings/**/*.md
-Grep "union select" ctf-web/payloads/PayloadsAllTheThings
-```
-
-If `ctf-web/payloads/PayloadsAllTheThings/.git` is missing, the agent lazy-clones on demand:
-
-```bash
-[ -d "ctf-web/payloads/PayloadsAllTheThings/.git" ] || git clone --depth 1 https://github.com/swisskyrepo/PayloadsAllTheThings.git ctf-web/payloads/PayloadsAllTheThings
-```
-
-## Quick Start Commands
-
-```bash
-# Recon
-curl -sI https://target.com
-ffuf -u https://target.com/FUZZ -w wordlist.txt
-curl -s https://target.com/robots.txt
-
-# SQLi quick test
-sqlmap -u "https://target.com/page?id=1" --batch --dbs
-
-# JWT decode (no verification)
-echo '<token>' | cut -d. -f2 | base64 -d 2>/dev/null | jq .
-
-# Cookie decode (Flask)
-flask-unsign --decode --cookie '<cookie>'
-flask-unsign --unsign --cookie '<cookie>' --wordlist rockyou.txt
-
-# SSTI probes
-curl "https://target.com/page?name={{7*7}}"
-curl "https://target.com/page?name={{config}}"
-
-# Request inspection
-curl -v -X POST https://target.com/api -H "Content-Type: application/json" -d '{}'
-```
 
 ## Login Brute-Force — Hard Rules
 
@@ -129,14 +54,36 @@ For complex scenarios (CSRF tokens, frontend encryption, JSON APIs, Basic Auth, 
 - Try alternate verbs and content types on interesting routes: `GET`, `POST`, `PUT`, `PATCH`, `TRACE`, JSON, form, multipart, XML.
 - Treat file upload, PDF/export, webhook, OAuth callback, and admin bot features as likely exploit multipliers.
 
-## Fast Pattern Map
+## Observed Condition → File to Read
 
-- SQL errors, odd filtering, or state-dependent DB behavior: start with [sql-injection.md](sql-injection.md).
-- Templating, file reads, SSRF, command execution, XML, or parser bugs: start with [server-side.md](server-side.md) and [server-side-exec.md](server-side-exec.md).
-- XSS, CSP bypass, admin bot, client routing, DOM issues, or scriptless exfiltration: start with [client-side.md](client-side.md).
-- Session forgery, hidden admin routes, JWT, OAuth, SAML, or weak trust boundaries: start with [auth-and-access.md](auth-and-access.md), [auth-jwt.md](auth-jwt.md), and [auth-infra.md](auth-infra.md).
-- Node.js apps, prototype pollution, VM sandboxes, or SSRF into internal services: add [node-and-prototype.md](node-and-prototype.md).
-- Smart contract frontends or blockchain-integrated apps: add [web3.md](web3.md).
+| Observed condition | Read |
+|--------------------|------|
+| SQL errors, odd filtering, or state-dependent DB behavior; login form to bypass; second-order or truncation behavior; WAF in front of SQL | [sql-injection.md](sql-injection.md) |
+| PHP loose comparison or `hash_hmac` with attacker-typed input; `php://filter` LFI; Python `str.format` on user input | [server-side.md](server-side.md) |
+| Template syntax reflected or evaluated (Jinja2, Twig, ERB, Mako, EJS, Vue.js, Smarty) | [server-side.md](server-side.md) |
+| Server fetches a URL you control (Host header, DNS rebinding, curl redirect, unescaped-dot regex) | [server-side.md](server-side.md) |
+| XML input or DOCX upload (XXE, OOB); XML built from X-Forwarded-For; GraphQL endpoint; input reaching a shell command (newline, blocklist, sendmail CGI, git CLI) | [server-side-2.md](server-side-2.md) |
+| PHP variable variables, `uniqid` filenames, sequential regex replacement filters | [server-side-2.md](server-side-2.md) |
+| Upload or input that can become code execution; LaTeX input; header and API abuses | [server-side-exec.md](server-side-exec.md) |
+| Upload filters on extension, content, or filename (polyglot uploads, wrapper abuse, filename injection, BMP pixel webshell); path parser tricks | [server-side-exec-2.md](server-side-exec-2.md) |
+| Serialized Java/Python/PHP objects from the client (ysoserial, pickle, `unserialize`, SoapClient); check-then-use race | [server-side-deser.md](server-side-deser.md) |
+| SSRF needing more than a plain fetch; path traversal; archive extraction; Nginx alias; framework or app-server parser quirks | [server-side-advanced.md](server-side-advanced.md) |
+| Reachable Docker API; Castor/XML; Apache expressions; proxy vs app parser discrepancy; Windows paths; app connects to a MySQL server you control | [server-side-advanced-2.md](server-side-advanced-2.md) |
+| WAV upload; `path.startswith` URL check; Xalan XSLT `math:random()`; SoapClient `_user_agent`; `gopher:///`; outbound URL you specify | [server-side-advanced-3.md](server-side-advanced-3.md) |
+| WeasyPrint or CairoSVG rendering your input; MongoDB `$where`/regex; Pongo2 (Go templates); ZIP upload to PHP; `basename()`; wget CRLF; Gopher to MySQL; React Server Components; AMQP/TLS; Bazaar repo | [server-side-advanced-4.md](server-side-advanced-4.md) |
+| XSS, CSRF, cache poisoning, admin bot that visits URLs, request smuggling, paywall | [client-side.md](client-side.md) |
+| CSP in the way; Unicode normalization; XSSI; CSS-only exfiltration; postMessage with null origin | [client-side-advanced.md](client-side-advanced.md) |
+| Hidden endpoints or admin routes, IDOR, redirect chains, subdomain takeover, AI chatbot guarding a secret; login brute-force reference scripts | [auth-and-access.md](auth-and-access.md) |
+| `std::unordered_set` session check; `nodeprep.prepare` usernames; SRP login accepting A=0/A=N; ArangoDB AQL | [auth-and-access-2.md](auth-and-access-2.md) |
+| JWT/JWE token (weak secret, header injection, key confusion, replay) | [auth-jwt.md](auth-jwt.md) |
+| OAuth/OIDC flow, SAML SSO, CORS headers, CI/CD variables, identity provider API, login page you can modify | [auth-infra.md](auth-infra.md) |
+| Node.js app merging user JSON into objects (prototype pollution); `vm` sandbox; Pug | [node-and-prototype.md](node-and-prototype.md) |
+| Smart contract frontend or blockchain-integrated app (Solidity, proxies, delegatecall, Groth16) | [web3.md](web3.md) |
+| Banner, header, dependency leak, or version string naming a product (Next.js, curl, Uvicorn, Gogs, ExifTool, WeasyPrint, Ruby-SAML, PaperCut, Zabbix, Apache, RevSlider) | [cves.md](cves.md) |
+| Confirmed web-heavy and the long exploit catalog is needed (quick references, multi-stage chains, 2025/2026 patterns) | [field-notes.md](field-notes.md) |
+| A Playwright MCP or Burp Suite MCP server is connected (admin-bot reproduction, DOM/console/network inspection, raw requests, Collaborator) | [tools-mcp.md](tools-mcp.md) |
+| Need a `requests` session scaffold, a Burp-Intruder-like fuzzer, header/param spray, or proxying | [python-requests.md](python-requests.md) |
+| Need bulk payloads for XSS/SQLi/SSRF/SSTI/LFI/Command Injection/Upload (requires PAT clone) | [pat-reference.md](pat-reference.md) |
 
 ## Common Chain Shapes
 
@@ -182,15 +129,6 @@ curl "https://webhook.site/token/<uuid>/request/latest/raw" \
 - **webhook.site** — fastest setup, browser-visible UI, no install needed; best for quick CTF callbacks
 - **Burp Collaborator** — better for blind XSS/SSRF when using Burp Suite as proxy
 - **interactsh** — OOB interaction correlation for complex multi-step exploits
-
-## Deep-Dive Notes
-
-Use [field-notes.md](field-notes.md) once you have confirmed the challenge is truly web-heavy and you need the long exploit catalog.
-
-- Recon, SQLi, XSS, traversal, JWT, SSTI, SSRF, XXE, and command injection quick notes
-- Deserialization, race conditions, file upload to RCE, and multi-stage chain examples
-- Node, OAuth/SAML, CI/CD, Web3, bot abuse, CSP bypasses, and modern browser tricks
-- CVE-shaped playbooks and older challenge patterns that still show up in modern CTFs
 
 ## Common Flag Locations
 
