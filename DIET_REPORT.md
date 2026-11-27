@@ -23,7 +23,7 @@
 - 이 장비에는 `python` 실행 파일이 없고 시스템 `python3`(3.12.3)에는 pytest가 없습니다. repo 밖 임시 venv에 pytest 9.2.0을 설치해 `python -m pytest tests/ -v`를 실행했습니다. CI는 Python 3.14를 씁니다.
 - 19개 skip은 `main`에도 있는 선택 의존성 skip입니다 (sympy/gmpy2/fpylll/galois, pwntools, r2 + cc, aiohttp). 이 환경에서는 해당 snippet test가 실행되지 않았습니다.
 - 유료 eval(`npm run eval:*`)은 지시대로 실행하지 않았습니다. 따라서 index로 바뀐 SKILL.md에서 routing과 rule-following이 실제로 유지되는지는 측정하지 않았습니다.
-- CI에 있는 markdownlint와 lychee link checker는 로컬에서 실행하지 않았습니다.
+- CI에 있던 markdownlint와 lychee link checker는 로컬에서 실행하지 않았습니다. 이후 사용자 요청으로 CI 자체를 지웠습니다: `.github/workflows/`, `.github/labeler.yml`, `.github/codeql/`, `.github/dependabot.yml`, `.lychee.toml`, 그리고 Pages workflow 전용이던 `scripts/generate_catalog.py`. `.markdownlint-cli2.yaml`과 `.pre-commit-config.yaml`은 로컬 pre-commit용으로 남겼습니다.
 
 ## 1. 크기와 SKILL.md 줄 수
 
@@ -61,7 +61,8 @@
 | 4 | `a0081e6` | 9개 카테고리 SKILL.md를 '관찰한 조건 → 읽을 파일' index로 교체 |
 | 5 | `92f684c` | ctf-pwn과 ctf-reverse reference 43개 파일을 절 단위로 판정해 archive, 400줄 초과 파일 분할, index 갱신 |
 | 6 | `eff7f02` | README 파일 수, eval case와 coverage test, 이 보고서 |
-| 추가 | (이 commit) | 사용자 추가 요청: `solve-challenge/difficulty-routing.md`를 archive로 옮기고 참조 제거 |
+| 추가 | `d77e36c` | 사용자 추가 요청: `solve-challenge/difficulty-routing.md`를 archive로 옮기고 참조 제거 |
+| 추가 | (이 commit) | 사용자 추가 요청: CI 삭제, README·CONTRIBUTING·`evals/README.md`·설치 script 주석을 현재 상태에 맞춤. 이후 `main`에 fast-forward merge |
 
 ### 5단계 판정을 한 방식
 
@@ -868,8 +869,8 @@ House of Apple 2를 `heap-fsop.md`로 옮긴 것은 지시서 예시(`glibc 2.34
 - **오래됐을 수 있는 서술**: reduce 후 남은 문장 중 `.fini_array`가 Full RELRO에서도 동작한다는 문장, 최신 glibc에서는 출력되지 않는 `argv[0]` stack-smash leak 설명 등은 고치지 않고 그대로 뒀습니다.
 - **ctf-web의 Login Brute-Force 규칙과 webhook.site 절**: 행동 규칙과 SKILL.md에만 있는 사용법이라 남겼습니다. webhook.site는 외부 서비스로 요청을 보냅니다. 대회 규칙이나 환경에 맞는지는 판단하지 않았습니다.
 - **frontmatter**: 지시대로 건드리지 않았습니다. 그래서 `compatibility`에 'internet access for tool installation' 문구가, `allowed-tools`에 WebFetch와 WebSearch가 남아 있습니다.
-- **`README.md`**: skill 표의 Files 수만 맞췄습니다 (ctf-pwn 65→25, ctf-reverse 22→26, ctf-misc 13→14; solve-challenge는 0 그대로). Description 열은 고치지 않아 archive된 기법 이름이 남아 있습니다. Installation과 Environment Setup 절도 upstream 그대로입니다.
-- **손대지 않은 문서**: `CONTRIBUTING.md`는 아직 SKILL.md의 'Additional Resources 목록'에 기법을 추가하라고 안내합니다. `.opencode/agents/*`는 writeup 생성 단계를 포함한 예전 흐름을 설명합니다. `scripts/install_ctf_tools.sh`의 주석은 Prerequisites 절을 언급합니다.
+- **`README.md`**: 6단계에서는 skill 표의 Files 수만 맞췄습니다. 이후 사용자 요청으로 fork의 현재 상태에 맞게 전체를 다시 썼습니다 (설치 경로를 fork로 변경, skill 표 갱신, upstream 링크와 MIT license 유지, upstream 작성자의 Sponsors 절은 후원 링크 한 줄로 축소).
+- **문서**: `CONTRIBUTING.md`(index 형식과 크기 제한 안내로 변경, CI 절 삭제)와 `scripts/install_ctf_tools.sh`의 주석은 이후 사용자 요청으로 고쳤습니다. `.opencode/agents/*`는 손대지 않아 writeup 생성 단계를 포함한 예전 흐름을 설명합니다. `CITATION.cff`, `SECURITY.md`, `.github/`의 issue/PR template과 `FUNDING.yml`은 upstream 그대로입니다.
 - **`ctf-pwn/scripts/`**: pwntools template 5개는 그대로 있고 test도 통과합니다. SKILL.md에서 가리키지 않는 것은 diet 전과 같습니다. index에 한 줄 추가하면 에이전트가 찾을 수 있습니다.
 - **ctf-misc의 vm2 안내**: `When to Pivot`에 있는 `ctf-web/js-sandbox` 경로는 원문에도 없는 파일입니다. 그대로 뒀습니다.
 

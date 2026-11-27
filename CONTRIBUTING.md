@@ -1,6 +1,6 @@
 # Contributing to ctf-skills
 
-Thanks for helping expand the CTF skills collection. This guide covers how to set up your environment, add techniques, create new skill categories, and get your PR merged.
+This is a personal, trimmed fork of [ljagiello/ctf-skills](https://github.com/ljagiello/ctf-skills); contributions of new techniques belong upstream. This guide records the conventions this fork follows, so that additions keep the skills small: how to set up the environment, add techniques, and create new skill categories.
 
 ## Development Setup
 
@@ -67,14 +67,16 @@ Conventions:
 
 ### 3. Update the SKILL.md
 
-After adding a technique, update the parent `SKILL.md`:
+In this fork `SKILL.md` is an index, not a summary. Do not add a one-liner per technique.
 
-- Add the technique to the **Additional Resources** list if you modified an existing file
-- If you created a new technique file, add a new entry to the list with a relative link
+- If the technique fits an existing row of the **Observed Condition → File to Read** table, leave `SKILL.md` alone or extend that row's condition with what the solver would actually observe (protection, version, primitive)
+- If you created a new technique file, add a row for it; `tests/test_cross_references.py` fails when a reference file is not named in its `SKILL.md`
+- Keep the `SKILL.md` body at 150 lines or less and each reference file at 400 lines or less; split by topic when a file grows past that
+- Before adding, apply the same test the diet used: if a current model can write the section correctly without the file, it does not belong here. Keep version boundaries, offsets, struct fields, constrained gadgets, non-default flags and known pitfalls
 
 ### 4. Update the README table
 
-Update the skill's row in `README.md`: increment the **Files** count if you added a new file, and add the technique name to the **Description** column.
+Update the skill's row in `README.md` if you added or removed a reference file (file count and size).
 
 ### PayloadsAllTheThings — external bulk payloads (ctf-web)
 
@@ -113,7 +115,7 @@ Frontmatter rules enforced by tests:
 
 ## Running Tests Locally
 
-Run tests with the project's Python (CI uses 3.14).
+Run tests with Python 3.12 or newer. There is no CI in this fork, so the local run is the only check.
 
 ```bash
 # Run all tests
@@ -144,34 +146,24 @@ pre-commit run --all-files
 
 - **Markdown** — Linted by markdownlint-cli2 (relaxed rules in `.markdownlint-cli2.yaml` for CTF content)
 - **Python/Shell** — `scripts/` checked by ruff and shellcheck
-- **Security** — Every PR triggers the Skill Security Audit workflow. Critical findings fail the build. Use `<!-- audit-ok -->` to suppress intentional attack documentation.
-- **Links** — The Link Checker (lychee) validates all URLs on every PR and weekly
+- **Security** — Run `python3 scripts/skill_security_auditor.py <skill> --strict` on a skill you changed. Use `<!-- audit-ok -->` to suppress intentional attack documentation.
+- **Links** — `tests/test_cross_references.py` checks local links and anchors. External URLs are not checked automatically.
 
-## Pull Request Process
+## Before Committing
 
-### Before submitting
+### Checks to run
 
 1. Run `pre-commit run --all-files` and fix any issues
 2. Run `python -m pytest tests/ -v` and ensure all tests pass
 3. If you added a new skill, verify `name` in frontmatter matches the directory name
 
-### What reviewers look for
+### What to look for
 
 - Working code examples with placeholder hostnames (no real credentials or live infrastructure)
 - Correct categorization in the right skill and file
 - Frontmatter validity and security audit passing
 - SKILL.md and README updated to reflect changes
 - Source CTF/competition attributed in technique headings when known
-
-### CI checks that must pass
-
-| Workflow | What it does |
-|----------|--------------|
-| **Tests** | Runs `pytest` on `tests/` |
-| **Markdown Lint** | Runs markdownlint-cli2 on all `.md` files |
-| **Skill Security Audit** | Scans changed skills for dangerous patterns |
-| **Link Checker** | Validates all URLs in `.md` files |
-| **Lint Scripts** | Runs ruff and shellcheck on `scripts/` |
 
 ## Responsible Use
 

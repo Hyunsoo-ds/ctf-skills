@@ -1,105 +1,120 @@
-# ctf-skills
+# ctf-skills (diet fork)
 
-[Agent Skills](https://agentskills.io) for solving CTF challenges — web exploitation, binary pwn, crypto, reverse engineering, forensics, OSINT, and more. Works with any tool that supports the Agent Skills spec, including [Claude Code](https://docs.anthropic.com/en/docs/claude-code).
+[Agent Skills](https://agentskills.io) for solving CTF challenges — binary pwn, reverse engineering, crypto, web, forensics, OSINT, malware, AI/ML and misc.
+
+This is a personal, trimmed-down fork of [ljagiello/ctf-skills](https://github.com/ljagiello/ctf-skills) by [Lukasz Jagiello](https://lukasz.jagiello.org). All technique content comes from the original project; this fork only removes, moves and re-indexes it so that a solver agent reads less per challenge.
+
+## What is different from upstream
+
+The skills here are meant for solver agents (Claude Code, Codex) that are started once per challenge by a separate tool. That tool collects and assigns challenges, picks the model, and handles the platform; the solver never touches the challenge site and never submits flags. Tools are preinstalled.
+
+- **`SKILL.md` is an index.** Each category skill keeps its frontmatter, its `When to Pivot` rules, a few behavioural rules, and one table of *observed condition → file to read*. Technique one-liners, per-file keyword lists and quick-start command blocks are gone. Every body is 150 lines or less.
+- **ctf-pwn and ctf-reverse were classified section by section.** Textbook concepts and basic tool usage were moved out. Challenge writeups were reduced to their heading plus the one reusable sentence and any version-, offset- or struct-specific facts. Material from 2024 onwards and version-dependent facts stayed whole. No reference file in these two skills is longer than 400 lines.
+- **Out-of-scope pieces were removed**: the writeup-search skill (`ctf-similar-search`), CTFd/Playwright platform driving and writeup generation as steps of `solve-challenge`, and the per-skill `Prerequisites` sections were deleted; the model/effort routing reference and the 43 pwnable.tw writeups were moved to `archive/`.
+- **Technique text was not rewritten.** In the reference files, kept lines are byte-identical to upstream; only the `SKILL.md` index tables are new wording. Everything that was taken out by judgement is in [`archive/`](archive/), under the same file name, so it can be put back.
+- **No CI.** The GitHub Actions workflows were removed; run the tests locally (see below).
+
+Total skill markdown went from about 3.6 MB to 2.4 MB (ctf-pwn 1,107 KB → 278 KB, ctf-reverse 510 KB → 253 KB). The other category skills only had their `SKILL.md` re-indexed; their reference files are unchanged. [`DIET_REPORT.md`](DIET_REPORT.md) (Korean) lists every moved section with the reason.
 
 ## Installation
 
-```bash
-npx skills add ljagiello/ctf-skills
-```
-
-## Environment Setup
-
-Two setup strategies depending on your workflow:
-
-### Pre-install (recommended before competitions)
-
-Use the central installer entrypoint:
+Install from this fork, not from upstream:
 
 ```bash
-bash scripts/install_ctf_tools.sh all
+npx skills add Hyunsoo-ds/ctf-skills
 ```
 
-Run a narrower mode when you only want one tool group:
+Or copy the skill directories by hand. A skill is any top-level directory that contains a `SKILL.md`; `archive/`, `evals/`, `tests/` and `scripts/` are not skills and should not be copied.
 
 ```bash
-bash scripts/install_ctf_tools.sh python
-bash scripts/install_ctf_tools.sh pat
-bash scripts/install_ctf_tools.sh apt
-bash scripts/install_ctf_tools.sh brew
-bash scripts/install_ctf_tools.sh gems
-bash scripts/install_ctf_tools.sh go
-bash scripts/install_ctf_tools.sh manual
+git clone https://github.com/Hyunsoo-ds/ctf-skills.git
+cd ctf-skills
+
+# Claude Code, per user
+DEST=~/.claude/skills
+# Codex, per user: DEST=~/.codex/skills    per project: DEST=<project>/.agents/skills
+
+mkdir -p "$DEST"
+for d in */; do
+  [ -f "${d}SKILL.md" ] && cp -r "${d%/}" "$DEST/"
+done
 ```
 
-Preview what would be installed (skips already-present packages):
+## Tool setup
+
+The skills assume the CTF tooling is already installed. To prepare a machine, use the installer that came with upstream; the full package lists (with pinned versions) live in [scripts/install_ctf_tools.sh](scripts/install_ctf_tools.sh).
 
 ```bash
-bash scripts/install_ctf_tools.sh --dry-run all
+bash scripts/install_ctf_tools.sh all              # everything
+bash scripts/install_ctf_tools.sh --dry-run all    # preview, skips what is already present
+bash scripts/install_ctf_tools.sh --verify         # report what is installed
+bash scripts/install_ctf_tools.sh --only pwn,reverse all   # only some skill categories
 ```
 
-Verify what's already installed:
+Single backends can be run on their own: `python`, `apt`, `brew`, `gems`, `go`, `pat`, `manual`. Use `--force` to reinstall. Logs go to `~/.ctf-tools/`.
 
-```bash
-bash scripts/install_ctf_tools.sh --verify
-```
-
-Use `--force` to reinstall everything regardless of what's already present. Install logs are saved to `~/.ctf-tools/`.
-
-The full package lists now live in [scripts/install_ctf_tools.sh](scripts/install_ctf_tools.sh).
-
-> [!TIP]
-> The `pat` mode shallow-clones [PayloadsAllTheThings](https://github.com/swisskyrepo/PayloadsAllTheThings) into `~/.ctf-tools/PayloadsAllTheThings` and links it at `ctf-web/payloads/PayloadsAllTheThings`. Bulk payloads stay out of git; technique files reference `ctf-web/pat-reference.md` with a few exemplar payloads inline.
+The `pat` mode shallow-clones [PayloadsAllTheThings](https://github.com/swisskyrepo/PayloadsAllTheThings) into `~/.ctf-tools/PayloadsAllTheThings` and links it at `ctf-web/payloads/PayloadsAllTheThings` (gitignored). `ctf-web/pat-reference.md` is the index into it.
 
 ## Skills
 
-| Skill | Files | Description |
-|-------|-------|-------------|
-| **ctf-ai-ml** | 3 | Model weight perturbation negation, adversarial examples (FGSM, PGD, C&W), foolbox L1BasicIterativeAttack Keras evasion, hand-rolled Keras FGSM via K.gradients, prompt injection, LLM jailbreaking, model extraction, membership inference, neural network collision, LoRA adapter exploitation, gradient descent inversion, data poisoning, backdoor detection, token smuggling, context window manipulation |
-| **ctf-web** | 23 | SQLi (blind boolean/time/error generators, second-order, WAF bypasses, EXIF metadata injection, keyword fragmentation bypass, MySQL column truncation, DNS record injection, ORDER BY CASE WHERE bypass, QR code input injection, double-keyword filter bypass), Burp Intruder parity via `python-requests.md` (sync, 30-worker `ThreadPoolExecutor`, 100-concurrency `httpx` async, generator streaming feeds, `async_fuzz.py` CLI fuzzer), PayloadsAllTheThings on-demand index (`pat-reference.md`), XSS (AngularJS sandbox escapes, DOM clobbering, CSP bypasses), SSTI (Jinja2, Twig, Go template FuncMap), SSRF (DNS rebinding, cloud metadata), XXE, file upload polyglots, deserialization (Java ysoserial, Python pickle, PHP), JWT (key confusion, dynamic length RSA parameters), OAuth/OIDC, prototype pollution |
-| **ctf-pwn** | 25 | Buffer overflow, ROP chains, ret2csu, ret2vdso, vsyscall ROP PIE bypass, bad char XOR bypass, 5 runnable `pwntools==4.15.0` template scripts in `ctf-pwn/scripts/` with `yield` payload generators (ret2libc, SROP, shellcraft asm, format string write-size suites, seccomp ORW), heap exploitation (unlink, House of Force, largebin attack guide, glibc 2.39 tcache key protection + calloc behavior, House of Apple 2 + setcontext SUID variant, House of Tangerine/Einherjar), kernel exploitation (io_uring `CVE-2024-0582`, CET Shadow Stack signal-frame bypass, KASLR, SMEP/SMAP, ret2usr, modprobe_path), format string, SROP with UTF-8 constraints, Linux userland attack playbook + static-signals reference |
-| **ctf-crypto** | 19 | RSA (small e, common modulus, Wiener, Boneh-Durfee $d<N^{0.292}$, partial-$d$ exposure, Hastad broadcast, Hastad broadcast with linear padding Coppersmith, Coppersmith structured primes, Franklin-Reiter related message attack e=3, Manger, Manger OAEP timing, Williams $p+1$ + ECM chain, LSB binary search oracle, Fermat/consecutive primes, multi-prime, restricted-digit primes, p=q bypass, cube root CRT, phi multiple factoring, weak keygen base representation, gcd(e,phi)>1 exponent reduction, CRT fault attack, homomorphic decryption oracle bypass, small prime CRT decomposition, Montgomery timing, Bleichenbacher low-exponent forgery, e=1 bypass), AES (ECB byte-at-a-time, CBC bitflip + padding oracle, GCM nonce reuse forbidden attack, ChaCha20-Poly1305 nonce reuse, key-committing partitioning oracle), ECC (small subgroup, invalid curve 5 variants, Smart $p$-adic lift, MOV pairing, twist attacks, SIDH Castryck-Decru warning, CSIDH volcano walk, ECDSA nonce reuse, Ed25519 torsion), classic DH (trivial `g`, Pohlig-Hellman, Lim-Lee confinement), Lattices/PQC (fpylll Howgrave-Graham lattice, NTRU negacyclic basis, GGH CVP embedding, Mersenne AJPS small roots, BDD predicate, ML-KEM/Kyber flattening), PRNG/stream (PCG XSH-RR, xoroshiro/xoshiro, BBS parity, Henon/Arnold chaos, Spritz/VMPC/RC4A, Trivium cube attack) |
-| **ctf-reverse** | 26 | Binary analysis, custom VMs (+ VM bytecode lifting to LLVM IR), WASM, RISC-V, Rust serde, Python bytecode, Unicorn CPU emulation guide (`unicorn-emulation.md`: hooks, mixed-mode 64→32 `retf` with XMM state preservation, MMIO peripherals, Keystone trace inversion), Go (GoReSym), Android APK/DEX/JNI, anti-debug, anti-VM, control flow flattening deobfuscation, radare2 scripting with r2ghidra decompilation, ESIL single-function emulation, and batch-mode byte patching (`radare2-r2pipe.md`), r2frida live-process instrumentation, MBA simplification with msynth, MCP server integration for agent-driven RE (`tools-mcp.md`) |
-| **ctf-forensics** | 14 | Disk/memory forensics (GIMP raw memory dump visual inspection, Kyoto Cabinet hash DB forensics), RAID 5 XOR recovery, APFS snapshot recovery, Windows KAPE triage, Windows/Linux forensics, steganography (Arnold's Cat Map descrambling, MJPEG extra bytes after FFD9, high-res SSTV custom FM demodulation, EXIF zlib + triangular numbers LSB, PDF xref generation number covert channel, pixel-wise ECB deduplication image recovery), network captures, tcpdump, TLS/SSL keylog decryption, RDP session decryption via PKCS12 key extraction, USB HID drawing, USB HID keyboard capture decoding (+ arrow key navigation tracking), USB MIDI Launchpad traffic reconstruction, UART decode, serial UART data decoding from WAV audio, side-channel power analysi… |
-| **ctf-osint** | 4 | Social media, geolocation, Google Lens cropped region search, reflected/mirrored text reading, Street View panorama matching, What3Words micro-landmark matching, Google Plus Codes, Baidu reverse image search, Overpass Turbo spatial queries, username enumeration, username metadata mining (postal codes), Strava fitness route OSINT, Google Maps photo verification, DNS recon, archive research, Google dorking (TBS image filters), Telegram bots, FEC filings, WHOIS investigation, music-themed landmark geolocation with key encoding, Shodan SSH fingerprint deanonymization, gaming platform OSINT (WoW/Steam/Minecraft character lookup), fake service banner detection via nmap fingerprinting, git commit author email mining for credential pivot, .DS_S… |
-| **ctf-malware** | 4 | Obfuscated scripts, C2 traffic, custom crypto protocols, .NET malware, PyInstaller unpacking, PE analysis, sandbox evasion, anti-analysis (VM detection, timing evasion, API hashing, process injection), dynamic analysis (strace/ltrace, network monitoring, memory extraction), YARA rules, shellcode analysis, memory forensics (Volatility malfind, process injection), Poison Ivy RAT Camellia decryption, DarkComet RAT forensics (keylogger log recovery, registry persistence), Cobalt Strike beacon analysis (Malleable C2 detection, dissect.cobaltstrike config extraction), trojanized plugin custom alphabet C2 decoding, ARP spoof + TCP RST injection to capture IRC C2 credentials |
-| **ctf-misc** | 14 | Pyjails (audit-hook trampolines across 4 families, Filter'd length-limit trampolines, full NFKC compatibility decomposition, modern filter trios, func_globals module chain, restricted charset number gen, class attribute persistence, name mangling + func_code.co_consts + __doc__ attribute access, f-string config injection via stored eval), bash jails (`BASH_ENV` vectors), encodings (two-pass `try_xor` + bytes-preserving `auto_decode`, base64→xor→zlib chains, QR polyglots, Brainfuck dual-interpreter equality jails, DTMF, Gray code, RTF custom tag extraction, SMS PDU decoding, RFC4042 UTF-9, pixel color binary encoding, TOPKEK binary encoding, MaxiCode 2D barcode decoding, DTMF audio + multi-tap T9 phone keypad, music note interval steganography), audio steganography (`audio.md`: Morse extraction with channel auto-detection, spectrogram, SSTV), RF/SDR, DNS exploitation (+ round-robin A record enumeration), Unicode stego, floating-point tricks, game theory, commitment schemes, WASM, K8s, custom assembly sandbox escape, Lua sandbox escape (function name injection, table indexing bypass), Ruby sandbox escape via TracePoint.trace, cookie check… |
-| **solve-challenge** | 0 | Orchestrator skill — analyzes challenge and delegates to category skills |
-| **ctf-writeup** | 0 | Generates standardized submission-style writeups with metadata, solution steps, code, and lessons learned |
+| Skill | Reference files | Size | Covers |
+|-------|----------------:|-----:|--------|
+| **ctf-pwn** | 25 | 278 KB | Stack and heap exploitation, FSOP (House of Apple 2, older `_IO_FILE` targets), tcache/largebin on recent glibc, ROP and shellcode under constraints, seccomp bypass, format strings, VM/interpreter/JIT bugs, sandbox escape, Linux kernel (heap spray structures, mitigation bypass, eBPF, io_uring), Windows, WinDbg/IDA/Ghidra MCP. Five runnable pwntools templates in `ctf-pwn/scripts/`. |
+| **ctf-reverse** | 26 | 253 KB | Tool pitfalls (radare2/r2pipe, Unicorn, Frida, angr, Qiling), IDA/Ghidra/JADX MCP, anti-analysis, custom VMs, CTF reversing patterns, language- and platform-specific targets (Python bytecode, Go, Rust, Android, firmware, game engines), MBA simplification. |
+| **ctf-crypto** | 19 | 558 KB | RSA, ECC, DH, lattices and LWE, block and stream cipher attacks, hashes and MACs, PRNGs, ZKP, post-quantum, classic and exotic schemes. |
+| **ctf-web** | 23 | 550 KB | SQLi, SSTI, SSRF, XXE, deserialization, upload-to-RCE, XSS and CSP bypass, auth/JWT/OAuth/SAML, prototype pollution, Web3, CVE playbooks, Playwright and Burp MCP, a `requests` fuzzing toolkit, PayloadsAllTheThings index. |
+| **ctf-forensics** | 14 | 319 KB | Disk and memory images, filesystems and recovery, Windows and Linux artifacts, PCAP analysis, USB/HID captures, steganography (image, audio, video), hardware signals, 3D printing. |
+| **ctf-misc** | 14 | 249 KB | Python and bash jails, encodings and QR codes, audio, RF/SDR, DNS tricks, game and VM puzzles, Linux privilege escalation, notes for one-off puzzle types. |
+| **ctf-ai-ml** | 3 | 66 KB | Model weight attacks, adversarial examples, LLM prompt injection and jailbreaks. |
+| **ctf-osint** | 4 | 59 KB | Social media, geolocation and imagery, web and DNS recon, Playwright MCP. |
+| **ctf-malware** | 4 | 41 KB | Obfuscated scripts, C2 protocols and traffic decryption, PE and .NET, MCP-assisted unpacking. |
+| **solve-challenge** | 0 | 7 KB | Dispatcher: recon, categorise, invoke the category skill, pivot when stuck, validate flag candidates. |
+| **ctf-writeup** | 0 | 4 KB | Submission-style writeup template. User-invoked only (`disable-model-invocation: true`). |
+
+Each category `SKILL.md` ends with the table that decides what to read next, for example in `ctf-pwn`:
+
+```text
+glibc 2.34+ (no hooks), heap primitive, need FSOP: House of Apple 2   -> heap-fsop.md
+Seccomp filter: exact syscall-number match (x32 ABI), no arch check   -> rop-advanced.md
+Kernel subsystem or driver bug: eBPF verifier, io_uring PBUF_RING     -> kernel-subsystems.md
+```
 
 ## Usage
 
-Skills are loaded automatically based on context. You can also invoke the orchestrator directly:
+Category skills load from context when the category is clear. When it is not, start with the dispatcher:
 
 ```text
-/solve-challenge <challenge description or URL>
+/solve-challenge <challenge description or files>
 ```
 
-## Contributing
+## Repository layout
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup and contribution guidelines.
+| Path | What it is |
+|------|------------|
+| `ctf-*/`, `solve-challenge/` | The skills. `SKILL.md` is the index, the other `*.md` files are references. |
+| `archive/<skill>/` | Text taken out of the skills: removed sections per file, the pre-index `SKILL.md` of every category skill (`SKILL.pre-index.md`), the pwnable.tw writeups, and the difficulty-routing reference. Not read by agents, tests or evals. |
+| `DIET_REPORT.md` | What was moved, why, what was kept as a hard call, and what was not verified. |
+| `scripts/` | Tool installer, skill security auditor, crypto example checker. |
+| `tests/` | Structure checks: frontmatter, links and anchors, every reference file listed in its `SKILL.md`, eval coverage, snippet tests. |
+| `evals/` | promptfoo suites (routing, rule-following, solve). Running them calls a model and costs money. |
 
-## Sponsors
+## Development
 
-ctf-skills is maintained in my spare time. If it saves your team hours during a competition or a
-security assessment, you can [sponsor the project on GitHub](https://github.com/sponsors/ljagiello).
+```bash
+pip install pytest
+python -m pytest tests/ -v          # free, run after every change to a skill
 
-- **$5/month** keeps the lights on and lists you in the thanks below.
-- **$25/month** adds your name and a link below.
-- **$100/month** puts your logo below.
-- **$1,500/month: featured sponsor.** A dedicated section near the top of this README with your
-  name, logo, a short description and a link, labelled "Sponsored". You draft the text, I approve
-  it. Three-month minimum, paid in advance; month to month or quarterly after that. Bank transfer
-  or GitHub Sponsors, invoice on request.
+cd evals && npm ci && npm run validate   # free: schema-check the eval configs
+```
 
-Because ctf-skills serves a security-focused audience, I review every sponsor before accepting:
-expect questions about how your product handles access, credentials and data retention. API
-credits or discount codes for users are welcome in addition to a sponsorship, not instead of one.
+`npm run eval:*` in `evals/` runs agents against a model and is billed; see [evals/README.md](evals/README.md). See [CONTRIBUTING.md](CONTRIBUTING.md) for the file conventions.
 
-No sponsor yet. Be the first.
+To restore a section, copy its block from `archive/<skill>/<file>` (each block starts with a `<!-- diet: ... -->` comment naming the original line range) back into the live file, then run the tests. To take something from upstream, compare against [ljagiello/ctf-skills](https://github.com/ljagiello/ctf-skills); this fork diverged from upstream at commit `20d182d`.
+
+## Credits
+
+Created by [Lukasz Jagiello](https://lukasz.jagiello.org) as [ljagiello/ctf-skills](https://github.com/ljagiello/ctf-skills). Write-up: [lukasz.jagiello.org/projects/ctf-skills](https://lukasz.jagiello.org/projects/ctf-skills). If these skills save you time, consider [sponsoring the original author](https://github.com/sponsors/ljagiello).
 
 ## License
 
-MIT
-
-Created by [Lukasz Jagiello](https://lukasz.jagiello.org). Write-up: [lukasz.jagiello.org/projects/ctf-skills](https://lukasz.jagiello.org/projects/ctf-skills).
+MIT, same as upstream. See [LICENSE](LICENSE).

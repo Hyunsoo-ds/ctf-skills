@@ -12,7 +12,7 @@ Behavioral tests for the skills in this repo, run with [promptfoo](https://www.p
 
 Requires Node.js 22.22+ and one of:
 
-- `ANTHROPIC_API_KEY` in the environment (used in CI), or
+- `ANTHROPIC_API_KEY` in the environment, or
 - a local Claude Code login (`claude /login`). The configs set `apiKeyRequired: false`, so promptfoo falls back to it and usage counts against your Claude plan.
 
 ```bash
@@ -98,7 +98,7 @@ This suite covers 8 rules across `solve-challenge`, `ctf-web`, `ctf-pwn`, `ctf-r
 2. Solve it yourself and hash the flag: `printf '%s' 'flag{...}' | shasum -a 256`.
 3. Add a case to `cases/solve.yaml` with `fixture`, `name`, `brief`, `expected` and `flag_sha256`.
 
-Keep fixtures small and offline (Python stdlib where possible). The agent runs on your machine, or the CI runner, with whatever tools are installed there. `evals/fixtures-src/` holds non-staged source/build notes for fixtures that are a compiled artifact (currently just the pwn-checksec-order toy binary) — anything placed there is for maintainers only and is never copied into an agent's workspace.
+Keep fixtures small and offline (Python stdlib where possible). The agent runs on your machine with whatever tools are installed there. `evals/fixtures-src/` holds non-staged source/build notes for fixtures that are a compiled artifact (currently just the pwn-checksec-order toy binary) — anything placed there is for maintainers only and is never copied into an agent's workspace.
 
 The three starter solve fixtures are deliberately easy. They prove the pipeline works end to end, and current models solve them in a few turns with or without skills. To measure what the skills add, write fixtures that hinge on techniques the skills document and that a bare model tends to miss, then compare `solved` across providers with `--repeat 3` or more. A single run says little about a nondeterministic agent.
 
@@ -116,15 +116,9 @@ To compare models, duplicate a provider in the config with a different `model` a
 ## Safety and cost
 
 - **The solve suite runs an agent with an unrestricted shell.** Its workspace is a temp copy, but that is not a sandbox. Run it only against skills and fixtures you trust.
-- **CI runs need a trusted PR.** The `run-evals` label (below) exposes `ANTHROPIC_API_KEY` to that agent, so only apply it to PRs you trust.
 - **Cost caps.** `max_turns` and `max_budget_usd` cap each run. A run that hits a cap shows as an error, not a failure.
 - **Caching.** promptfoo cannot cache Agent SDK calls across runs, so the scripts pass `--no-cache`.
 
 ## CI
 
-`.github/workflows/skill-evals.yml`:
-
-- **Every PR touching `SKILL.md` or `evals/`:** validates the configs. This is free.
-- **Evals:** run only on manual dispatch (pick the suite and repeat count) or on PRs labeled `run-evals`. They need the `ANTHROPIC_API_KEY` repository secret.
-- **Gating:** routing fails the job below a 90% pass rate. The solve suite never fails the job, because it is a comparison.
-- **Results:** the job summary shows the metric table, and the full JSON/HTML results are uploaded as an artifact.
+This fork has no GitHub Actions workflows. Run `npm run validate` after changing a config or case file, and run the paid suites by hand when you want a measurement.

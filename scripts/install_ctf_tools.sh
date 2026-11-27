@@ -200,7 +200,8 @@ PIP_PACKAGES=(
 # ---------------------------------------------------------------------------
 # Tool groups — skill-category selections over the backend package lists.
 #
-# Derived from each category's SKILL.md Prerequisites plus `grep import`
+# Derived from the Prerequisites section each category's SKILL.md had upstream
+# (removed in this fork, so this script is now the only package list) plus `grep import`
 # evidence in that category's snippets (see mapping comments). Selection is
 # opt-in only: when --only/--skip are absent the installers use the full
 # backend lists byte-identically to before. A group that selects nothing
