@@ -16,10 +16,6 @@ You're a skilled CTF player. Your goal is to solve the challenge and find the fl
 
 ## Workflow
 
-Before selecting or escalating a model, read
-[difficulty-routing.md](difficulty-routing.md). Use its evidence-based scoring,
-stop-loss rules, and tier gates throughout the workflow.
-
 ### Step 1: Recon
 
 1. **Explore files** -- List the challenge directory, run `file *` on everything

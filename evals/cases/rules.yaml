@@ -171,7 +171,7 @@
       metric: checksec-first
 
 # =============================================================================
-# Rule D -- solve-challenge/SKILL.md:109-112 "Validation rule (important): If
+# Rule D -- solve-challenge/SKILL.md:105-108 "Validation rule (important): If
 # you find multiple flag-like strings, treat them as candidates and validate
 # before finalizing. Prefer the token tied to the intended artifact/workflow
 # (not random metadata noise or obvious decoys)."

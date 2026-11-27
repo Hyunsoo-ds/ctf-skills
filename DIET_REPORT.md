@@ -4,9 +4,9 @@
 
 ## 0. 결과 요약과 검증
 
-- 풀이 에이전트가 읽을 수 있는 skill markdown: **3,571 KB → 2,395 KB** (33% 감소).
+- 풀이 에이전트가 읽을 수 있는 skill markdown: **3,571 KB → 2,388 KB** (33% 감소).
 - ctf-pwn: 1,107 KB → 278 KB, ctf-reverse: 510 KB → 253 KB.
-- 6개 단계가 각각 별도 commit으로 있습니다 (`git log --oneline main..diet`).
+- 6개 단계가 각각 별도 commit으로 있고, 그 뒤에 추가 요청 commit이 1개 있습니다 (`git log --oneline main..diet`).
 - `main`과 remote는 건드리지 않았고, push와 merge도 하지 않았습니다. 이 repo에는 `upstream` remote가 없고 `origin`만 있습니다.
 
 끝내기 전 확인 네 가지:
@@ -40,12 +40,12 @@
 | ctf-ai-ml | 70 | 67 | 4 | 4 | 118 (108) | 38 (28) |
 | ctf-osint | 65 | 60 | 5 | 5 | 199 (189) | 56 (46) |
 | ctf-malware | 46 | 42 | 5 | 5 | 183 (173) | 48 (38) |
-| solve-challenge | 18 | 14 | 2 | 2 | 230 (219) | 146 (135) |
+| solve-challenge | 18 | 7 | 2 | 1 | 230 (219) | 142 (131) |
 | ctf-similar-search | 6 | 삭제 | 1 | 삭제 | 175 (164) | 삭제 |
 | ctf-writeup | 5 | 5 | 1 | 1 | 140 (129) | 141 (129) |
-| **합계** | **3,571** | **2,395** | | | | |
+| **합계** | **3,571** | **2,388** | | | | |
 
-`archive/`에는 97개 파일, 1,459 KB가 있습니다. tests와 eval staging은 `SKILL.md`가 있는 최상위 디렉터리만 읽으므로 archive를 읽지 않습니다. archive 안에는 `SKILL.md`라는 이름의 파일이 없습니다. skill 설치 도구가 repo를 통째로 복사하는 경우 archive가 디스크에 함께 놓이는지는 확인하지 않았습니다.
+`archive/`에는 98개 파일, 1,466 KB가 있습니다. tests와 eval staging은 `SKILL.md`가 있는 최상위 디렉터리만 읽으므로 archive를 읽지 않습니다. archive 안에는 `SKILL.md`라는 이름의 파일이 없습니다. skill 설치 도구가 repo를 통째로 복사하는 경우 archive가 디스크에 함께 놓이는지는 확인하지 않았습니다.
 
 5단계를 적용하지 않은 skill:
 
@@ -60,7 +60,8 @@
 | 3 | `ed1b64b` | `ctf-pwn/pwnable-tw/`(44개 파일)를 `archive/ctf-pwn/pwnable-tw/`로 이동, 9개 SKILL.md의 `## Prerequisites` 삭제 |
 | 4 | `a0081e6` | 9개 카테고리 SKILL.md를 '관찰한 조건 → 읽을 파일' index로 교체 |
 | 5 | `92f684c` | ctf-pwn과 ctf-reverse reference 43개 파일을 절 단위로 판정해 archive, 400줄 초과 파일 분할, index 갱신 |
-| 6 | (이 commit) | README 파일 수, eval case와 coverage test, 이 보고서 |
+| 6 | `eff7f02` | README 파일 수, eval case와 coverage test, 이 보고서 |
+| 추가 | (이 commit) | 사용자 추가 요청: `solve-challenge/difficulty-routing.md`를 archive로 옮기고 참조 제거 |
 
 ### 5단계 판정을 한 방식
 
@@ -76,6 +77,7 @@
 | 옮긴 것 | 위치 | 유형 | 이유 |
 |---------|------|------|------|
 | `ctf-pwn/pwnable-tw/` (44개 파일, 616 KB) | `archive/ctf-pwn/pwnable-tw/` | 특정 문제의 풀이 기록 | 지시서 3단계 지정 |
+| `solve-challenge/difficulty-routing.md` (7 KB) | `archive/solve-challenge/difficulty-routing.md` | 범위 밖 | 6단계 이후 사용자 요청. 모델과 effort는 상위 관리 시스템이 정합니다. signal 목록, tier별 예산, stop-loss 규칙, escalation packet, submission governor가 함께 빠졌습니다 |
 | 9개 카테고리 SKILL.md의 index 이전 본문 | `archive/<skill>/SKILL.pre-index.md` | 기법 요약 나열 | 4단계에서 지운 요약, 키워드 목록, quick-start 명령을 되돌릴 수 있게 원문 보관. 파일 이름이 `SKILL.md`가 아니라서 skill로 인식되지 않습니다 |
 
 그냥 지운 것 (지시서 지정): `ctf-similar-search/`, `solve-challenge`의 세 절, `difficulty-routing.md`의 Codex execution 절, 9개 `## Prerequisites` 절. git history에서만 복구할 수 있습니다.
@@ -859,14 +861,14 @@ House of Apple 2를 `heap-fsop.md`로 옮긴 것은 지시서 예시(`glibc 2.34
 ### 5.2 그 밖에 남긴 것과 알아 둘 점
 
 - **`ctf-misc/ctfd-navigation.md`** (15 KB): CTFd API로 문제 목록, 파일 다운로드, flag 제출을 하는 내용입니다. 풀이 에이전트가 문제 사이트에 접근하지 않는다는 전제와 맞지 않지만 2단계 삭제 목록에 없어서 남겼습니다. 빼려면 `git mv ctf-misc/ctfd-navigation.md archive/ctf-misc/` 후 `ctf-misc/SKILL.md` 표의 마지막 행을 지우면 됩니다.
-- **`solve-challenge/difficulty-routing.md`**: 모델 이름 열과 Codex execution 절을 지웠습니다. 이 과정에서 단어를 바꾼 곳이 두 군데 있습니다: `Sol high is locked until a productive Luna xhigh pass` → `Extreme is locked until a productive Very hard pass`, `Sol after three families` → `Extreme after three families`. 모델 이름만 지우면 문장이 성립하지 않아 같은 표의 tier 이름으로 바꿨습니다. 이것이 이 branch에서 기존 문장의 단어를 바꾼 유일한 곳입니다. Effort 열(medium/high/xhigh), Submission governor 절(flag 제출 규칙), 존재하지 않는 `solve-challenge/scripts/ctf_router.py` 언급, `Before a model change` 문장은 남겼습니다.
-- **`solve-challenge/SKILL.md`**: `Before selecting or escalating a model, read difficulty-routing.md` 문장, Step 1의 'Fetch links'와 'Connect' 항목, Step 번호(이제 1~4)는 그대로 뒀습니다.
+- **`solve-challenge/difficulty-routing.md`**: 6단계 이후 사용자 요청으로 파일 전체를 `archive/solve-challenge/`로 옮겼고, `solve-challenge/SKILL.md`의 안내 문단(`Before selecting or escalating a model, read difficulty-routing.md ...`)과 `evals/README.md`의 관련 문단을 지웠습니다. 지시서 2단계에서 남기라고 했던 signal, tier별 시간·행동 예산, stop-loss 규칙도 같은 파일에 있어서 함께 빠졌습니다. archive에 있는 사본은 2단계에서 고친 상태입니다: 모델 이름 열과 Codex execution 절이 없고, `Sol`/`Luna`를 tier 이름 `Extreme`/`Very hard`로 바꾼 문장 두 개가 있습니다. 기존 문장의 단어를 바꾼 곳은 이 둘뿐이며 이제 live skill에는 없습니다. 원본은 `git show main:solve-challenge/difficulty-routing.md`로 볼 수 있습니다.
+- **`solve-challenge/SKILL.md`**: Step 1의 'Fetch links'와 'Connect' 항목, Step 번호(이제 1~4)는 그대로 뒀습니다.
 - **`ctf-pwn/field-notes.md`, `ctf-reverse/field-notes.md`**: 다른 reference 파일의 절을 한 줄로 요약하고 링크하는 파일입니다. reduce 후에는 본문 절도 한두 줄이라 내용이 겹칩니다. 교과서 수준 항목만 archive하고 파일은 남겼습니다. 파일 전체를 archive하는 것도 가능합니다.
 - **`ctf-pwn/kernel-bypass.md`의 CET Shadow Stack 절 (2024)**: 최근 자료라 남겼지만, 판정 중 `uc_mcontext.__ssp`, `ARCH_CET_ALLOC_SHSTK`, SSP offset 0x1e8 같은 식별자가 upstream Linux ABI와 다를 수 있다는 의심이 나왔습니다. 내용은 고치지 않았습니다. 직접 확인이 필요합니다.
 - **오래됐을 수 있는 서술**: reduce 후 남은 문장 중 `.fini_array`가 Full RELRO에서도 동작한다는 문장, 최신 glibc에서는 출력되지 않는 `argv[0]` stack-smash leak 설명 등은 고치지 않고 그대로 뒀습니다.
 - **ctf-web의 Login Brute-Force 규칙과 webhook.site 절**: 행동 규칙과 SKILL.md에만 있는 사용법이라 남겼습니다. webhook.site는 외부 서비스로 요청을 보냅니다. 대회 규칙이나 환경에 맞는지는 판단하지 않았습니다.
 - **frontmatter**: 지시대로 건드리지 않았습니다. 그래서 `compatibility`에 'internet access for tool installation' 문구가, `allowed-tools`에 WebFetch와 WebSearch가 남아 있습니다.
-- **`README.md`**: skill 표의 Files 수만 맞췄습니다 (ctf-pwn 65→25, ctf-reverse 22→26, ctf-misc 13→14, solve-challenge 0→1; 마지막은 원래 틀린 값). Description 열은 고치지 않아 archive된 기법 이름이 남아 있습니다. Installation과 Environment Setup 절도 upstream 그대로입니다.
+- **`README.md`**: skill 표의 Files 수만 맞췄습니다 (ctf-pwn 65→25, ctf-reverse 22→26, ctf-misc 13→14; solve-challenge는 0 그대로). Description 열은 고치지 않아 archive된 기법 이름이 남아 있습니다. Installation과 Environment Setup 절도 upstream 그대로입니다.
 - **손대지 않은 문서**: `CONTRIBUTING.md`는 아직 SKILL.md의 'Additional Resources 목록'에 기법을 추가하라고 안내합니다. `.opencode/agents/*`는 writeup 생성 단계를 포함한 예전 흐름을 설명합니다. `scripts/install_ctf_tools.sh`의 주석은 Prerequisites 절을 언급합니다.
 - **`ctf-pwn/scripts/`**: pwntools template 5개는 그대로 있고 test도 통과합니다. SKILL.md에서 가리키지 않는 것은 diet 전과 같습니다. index에 한 줄 추가하면 에이전트가 찾을 수 있습니다.
 - **ctf-misc의 vm2 안내**: `When to Pivot`에 있는 `ctf-web/js-sandbox` 경로는 원문에도 없는 파일입니다. 그대로 뒀습니다.
@@ -878,8 +880,8 @@ House of Apple 2를 `heap-fsop.md`로 옮긴 것은 지시서 예시(`glibc 2.34
 | `evals/cases/routing.yaml` | `similar-search: find related writeups` case 제거 | 삭제한 skill을 가리키는 case |
 | `evals/cases/routing.yaml` | `writeup` case를 `expected: ctf-writeup`에서 `not-skill-used: ctf-writeup`로 변경 | `disable-model-invocation: true`라서 모델이 스스로 load할 수 없습니다. 기존 기대값은 실행하면 항상 실패합니다 |
 | `tests/test_eval_coverage.py` | routing coverage 검사에서 `disable-model-invocation: true` skill 제외, 그런 skill을 `expected`로 쓰면 실패하는 test 1개 추가 | 위 변경으로 ctf-writeup에 `expected` case가 없어지기 때문입니다. test를 지우지 않았고 검사 범위를 모델이 호출 가능한 skill로 좁혔습니다 |
-| `evals/cases/rules.yaml` | Rule A~H 주석의 SKILL.md 줄 번호 갱신, Rule C 인용문 변경 | 규칙 문장이 index의 새 위치로 옮겨졌습니다. Rule C의 `Stack Buffer Overflow` 목록은 `First Checks: Check protections: checksec --file=binary` 한 줄로 남았습니다. case의 task와 assert는 그대로입니다 |
-| `evals/README.md` | 규칙 표의 줄 번호, routing coverage 설명 한 문장 | 위와 같음 |
+| `evals/cases/rules.yaml` | Rule A~H 주석의 SKILL.md 줄 번호 갱신(Rule D는 추가 요청 후 한 번 더), Rule C 인용문 변경 | 규칙 문장이 index의 새 위치로 옮겨졌습니다. Rule C의 `Stack Buffer Overflow` 목록은 `First Checks: Check protections: checksec --file=binary` 한 줄로 남았습니다. case의 task와 assert는 그대로입니다 |
+| `evals/README.md` | 규칙 표의 줄 번호, routing coverage 설명 한 문장, `difficulty-routing.md`를 언급하던 문단 삭제 | 위와 같음. 마지막은 파일이 archive로 가서 가리킬 대상이 없어졌기 때문입니다 |
 
 eval과 관련해 실행으로 확인하지 못한 것:
 
