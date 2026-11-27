@@ -13,23 +13,6 @@ metadata:
 
 Quick reference for AI/ML CTF challenges. Each technique has a one-liner here; see supporting files for full details.
 
-## Prerequisites
-
-**Python packages (all platforms):**
-```bash
-pip install torch transformers numpy scipy Pillow safetensors scikit-learn
-```
-
-**Linux (apt):**
-```bash
-apt install python3-dev
-```
-
-**macOS (Homebrew):**
-```bash
-brew install python@3
-```
-
 ## Additional Resources
 
 - [model-attacks.md](model-attacks.md) - Model weight perturbation negation, model inversion via gradient descent, neural network encoder collision, LoRA adapter weight merging, model extraction via query API, membership inference attack
