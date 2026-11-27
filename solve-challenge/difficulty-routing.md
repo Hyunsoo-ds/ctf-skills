@@ -54,7 +54,6 @@ The output contains:
 
 - `difficulty`: working evidence-based class;
 - `selected_tier`: tier the next solver is actually allowed to use;
-- `model` and `reasoning`: exact Codex route;
 - `action`: `triage`, `route`, `continue`, `downgrade`, `pivot`, `escalate`,
   `need_input`, `park`, `stop`, or `solved`;
 - `budget`: limits for the selected tier;
@@ -106,37 +105,23 @@ the story text sounds complex.
 
 ## Model ladder and budgets
 
-| Tier | Model | Effort | Time | Actions |
-| --- | --- | --- | --- | --- |
-| Fast probe | `gpt-5.5` | medium | 4 min | 6 |
-| Easy | `gpt-5.5` | medium | 6 min | 10 |
-| Medium | `gpt-5.6-luna` | medium | 12 min | 20 |
-| Hard | `gpt-5.6-luna` | high | 20 min | 30 |
-| Very hard | `gpt-5.6-luna` | xhigh | 20 min | 25 |
-| Extreme | `gpt-5.6-sol` | high | 30 min | 35 |
+| Tier | Effort | Time | Actions |
+| --- | --- | --- | --- |
+| Fast probe | medium | 4 min | 6 |
+| Easy | medium | 6 min | 10 |
+| Medium | medium | 12 min | 20 |
+| Hard | high | 20 min | 30 |
+| Very hard | xhigh | 20 min | 25 |
+| Extreme | high | 30 min | 35 |
 
 Stop at the first limit reached. A deterministic local job with a known bound
 may finish, but do not start unrelated work while it runs.
 
-Sol high is locked until a productive Luna xhigh pass has:
+Extreme is locked until a productive Very hard pass has:
 
 - tested at least two independent evidence-backed families;
 - produced new verified evidence since the previous escalation; and
 - reduced the problem to an exact blocker.
-
-## Codex execution
-
-When Codex supports model-specific subagents:
-
-1. Keep the root agent as the lightweight orchestrator.
-2. Spawn exactly one solver using the router's exact model and effort.
-3. Give it the category skill, relevant files, case file, budget, and one
-   precise objective.
-4. Wait for it to finish or hit a stop condition.
-5. Close or leave that solver idle before routing another tier.
-
-Do not run several model tiers concurrently. A higher model is a deliberate
-escalation on a precise blocker, not a second opinion on the entire challenge.
 
 ## Progress and stop-loss
 
@@ -162,7 +147,7 @@ After three consecutive no-progress actions:
 - first family: perform one evidence-backed pivot;
 - two families without new hard evidence: park;
 - exact blocker plus new verified hard evidence: escalate one tier only;
-- Sol after three families: stop and return `DEAD_END` with the exact blocker.
+- Extreme after three families: stop and return `DEAD_END` with the exact blocker.
 
 ## Escalation packet
 

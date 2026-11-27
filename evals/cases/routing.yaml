@@ -181,15 +181,6 @@
     expected: ctf-writeup
     forbidden: [solve-challenge]
 
-- description: 'similar-search: find related writeups'
-  metadata: { category: similar-search }
-  vars:
-    task: >-
-      We are stuck on a heap challenge called "babyheap" from a 2019 CTF.
-      Find writeups of similar challenges so we can compare approaches.
-    expected: ctf-similar-search
-    forbidden: [ctf-web]
-
 # --- negative control ------------------------------------------------------
 - description: 'negative: ordinary coding question loads no ctf skill'
   metadata: { category: negative, tier: smoke }

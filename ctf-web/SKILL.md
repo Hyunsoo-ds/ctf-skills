@@ -82,15 +82,6 @@ go install github.com/ffuf/ffuf/v2@latest
 - If the web challenge involves analyzing logs, PCAPs, or recovering artifacts from a web server, switch to `/ctf-forensics`.
 - If the challenge requires gathering intelligence from public web sources, DNS records, or social media before exploitation, switch to `/ctf-osint`.
 
-## Find Similar Writeups
-
-If you are stuck or want to see how others solved similar web challenges, follow the ctf-similar-search skill's methodology — describe the search request in natural language using the challenge name, competition name, or unique strings (code snippets, error messages) from the challenge:
-
-"DASCTF URL Storage"
-"def encrypt_flag(key)"
-
-This searches for reference writeups via Tavily API and can help identify the right exploitation path. Avoid generic terms like "SSRF" or "XSS" — use challenge-specific identifiers instead.
-
 ## First-Pass Workflow
 
 1. Identify the real boundary: browser only, backend only, mixed app, or auth flow.

@@ -14,91 +14,11 @@ metadata:
 
 You're a skilled CTF player. Your goal is to solve the challenge and find the flag.
 
-## Environment Setup
-
-Two setup strategies depending on your workflow:
-
-### Pre-install (recommended before competitions)
-
-Use the central installer entrypoint:
-
-```bash
-bash scripts/install_ctf_tools.sh all
-```
-
-Run a narrower mode when you only want one tool group:
-
-```bash
-bash scripts/install_ctf_tools.sh python
-bash scripts/install_ctf_tools.sh apt
-bash scripts/install_ctf_tools.sh brew
-bash scripts/install_ctf_tools.sh gems
-bash scripts/install_ctf_tools.sh go
-bash scripts/install_ctf_tools.sh manual
-```
-
-The full package lists now live in [scripts/install_ctf_tools.sh](../scripts/install_ctf_tools.sh).
-
-### On-demand (during challenges)
-
-Each category skill's `SKILL.md` has a **Prerequisites** section listing only the tools needed for that category. Install as you go.
-
 ## Workflow
 
 Before selecting or escalating a model, read
 [difficulty-routing.md](difficulty-routing.md). Use its evidence-based scoring,
 stop-loss rules, and tier gates throughout the workflow.
-
-### Step 0: CTFd Platform Detection
-
-If the CTF platform URL is known, check if it runs CTFd and switch to API-driven navigation:
-
-```bash
-# Detect CTFd (look for /api/v1/ and /themes/core/)
-curl -s "$CTF_URL/api/v1/" | head -5
-curl -s "$CTF_URL" | grep -oE '/themes/core/'
-```
-
-If CTFd is detected, **ask the user for their API token** (generated from CTFd Settings > Access Tokens). The token is not provided by default — the user must create one in the CTFd web UI first. Once provided, set the environment variables and proceed via API:
-
-```bash
-export CTF_URL="https://ctf.example.com"
-export CTF_TOKEN="ctfd_..."  # Ask user for this
-```
-
-Invoke `/ctf-misc` and load its `ctfd-navigation.md` for the full API reference and Python client class.
-
-#### CTF Platform Interaction via Playwright MCP
-
-When the platform is **not** CTFd, has no usable API, or gates challenges behind a
-JS-rendered UI / login, drive the platform in a real browser with **Playwright
-MCP** (`https://github.com/microsoft/playwright-mcp`). This lets the agent read
-challenge text, download attachments, keep a login session, and submit flags
-directly through the site.
-
-```text
-browser_navigate "https://ctf.example.com/challenges"
-browser_snapshot                 # list challenges, points, categories (rendered)
-browser_click <challenge ref>    # open a challenge card
-browser_snapshot                 # read description, hints, attachment links
-browser_click <attachment ref>   # download the challenge file (saved by the browser)
-# ... solve the challenge ...
-browser_type <flag input ref> "flag{...}"
-browser_click <submit ref>
-browser_find text="Correct"      # cheaper than a full snapshot to check the verdict
-```
-
-`browser_find` (text or regex over the accessibility tree) is the right tool
-whenever you only need to confirm one value — reserve full `browser_snapshot`
-for when you need element refs to click or type into.
-
-Login sessions (cookies/localStorage) persist across tool calls, so authenticate
-once and every later navigation is authorized. For general browser-automation
-tooling see [../ctf-web/tools-mcp.md](../ctf-web/tools-mcp.md#playwright-mcp-browser-automation).
-
-**Prefer a native API when one exists** (CTFd token flow above is faster and more
-reliable); use Playwright MCP for platforms without an API or when the challenge
-list only renders client-side.
 
 ### Step 1: Recon
 
@@ -178,10 +98,6 @@ If your first approach doesn't work:
 - Crypto + Geometry + Lattice: multi-layer challenges progressing from spatial reconstruction → subspace recovery → LWE solving → AES-GCM decryption
 - Forensics + Signal Processing: power traces / side-channel analysis requiring statistical analysis of measurement data
 - Forensics + Network + Encoding: timing-based encoding in PCAP (inter-packet intervals encode binary data)
-
-### Step 5: Generate Write-up
-
-After solving the challenge, invoke `/ctf-writeup` to generate a standardized submission-style writeup — concise, reproducible, and ready for competition organizers or teammates to validate.
 
 ## Flag Formats
 

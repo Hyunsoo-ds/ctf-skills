@@ -4,6 +4,7 @@ description: Generates a single standardized submission-style CTF writeup for co
 license: MIT
 compatibility: Requires filesystem-based agent (Claude Code or similar) with bash and Python 3.
 allowed-tools: Bash Read Write Edit Glob Grep Task WebFetch WebSearch
+disable-model-invocation: true
 metadata:
   user-invocable: "true"
   argument-hint: "[challenge-name]"
