@@ -13,6 +13,8 @@ Advanced CTF-specific PRNG attacks from 2017 onward. For foundational PRNG recov
 - [randcrack-Fed DSA k Prediction (CSAW CTF 2018)](#randcrack-fed-dsa-k-prediction-csaw-ctf-2018)
 - [Time-Seeded PRNG Offset via Format-String Global Write (FireShell 2019)](#time-seeded-prng-offset-via-format-string-global-write-fireshell-2019)
 - [NTP-Poisoned PRNG State Leak via UUID XOR (RuCTFe 2018)](#ntp-poisoned-prng-state-leak-via-uuid-xor-ructfe-2018)
+- [Truncated Multiplicative LCG mod 2^n With Unknown Multiplier: Stern, Not Coppersmith (Dreamhack 2026)](#truncated-multiplicative-lcg-mod-2n-with-unknown-multiplier-stern-not-coppersmith-dreamhack-2026)
+- [SageMath `random_element()` on `GF(p^k)`: PRNG Consumption Differs by Version (KalmarCTF 2026)](#sagemath-random_element-on-gfpk-prng-consumption-differs-by-version-kalmarctf-2026)
 
 ---
 
@@ -255,3 +257,25 @@ predicted = [libc.rand() for _ in range(n)]
 **Key insight:** Any randomness mixed via XOR with a user-controlled value is the same as giving the attacker the state directly. Check all time sources for user control.
 
 **References:** RuCTFe 2018 — vch, writeup 12146
+
+## Truncated Multiplicative LCG mod 2^n With Unknown Multiplier: Stern, Not Coppersmith (Dreamhack 2026)
+
+**Pattern:** `v_{i+1} = z * v_i mod 2^n` with secret `z`, increment 0, and only the top `n - l` bits of each state published.
+
+- Eliminating `z` (`v_{i+1}^2 = v_i * v_{i+2}`, more generally `v_i v_j = v_k v_l` when `i + j = k + l`) gives a multivariate Coppersmith problem that stops working near `l/n = 0.4`, however many relations are added. At `l/n = 0.5` the degree-2 monomials are as large as the modulus. Symptom: `cuso` or a hand-built lattice reports no integer relations at any rank.
+- Stern's algorithm (Attack 3 in Martinez, "Attacks on Pseudo Random Number Generators Hiding a Linear Structure", CT-RSA 2022) recovers only the multiplier and works up to `l/n <= 0.55`. With `d = r = 5`, nine consecutive outputs solve `n = 1024`, `l = 512` in about a second.
+
+**Tool pitfalls from the same solve:** `cuso` needs `is_generator` renamed to `is_gen` on Sage 10.9; `flatter` built against Sage's own fplll can die with `agm.c:305 MPFR assertion failed`, so build it against the system fplll.
+
+**Source:** https://zino.kr/blog/dreamhack-fauna-writeup
+
+## SageMath `random_element()` on `GF(p^k)`: PRNG Consumption Differs by Version (KalmarCTF 2026)
+
+When a challenge must be reproduced from a seed, match the Sage version before modelling the Mersenne Twister stream.
+
+- **Sage 10.7 and earlier:** `GF(p^k).random_element()` goes through `vector_space().random_element()`, which calls `randrange(p)` once per coordinate, so `k` draws per element. For a 43-bit `p` each draw takes 32 + 11 bits of MT output, with rejection sampling.
+- **During the 10.8 betas** (the writeup cites 10.8.beta9): with no arguments it became `self.from_integer(randrange(self.order()))`, one draw over the whole field order.
+
+`random_matrix` over such a field inherits the difference.
+
+**Source:** https://h4c.team/en/posts/23

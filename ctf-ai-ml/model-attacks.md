@@ -9,6 +9,7 @@ Techniques for attacking ML models directly: weight manipulation, model inversio
 - [LoRA Adapter Weight Merging (ApoorvCTF 2026)](#lora-adapter-weight-merging-apoorvctf-2026)
 - [Model Extraction via Query API](#model-extraction-via-query-api)
 - [Membership Inference Attack](#membership-inference-attack)
+- [CVE-2026-24747: `torch.load(weights_only=True)` Memory Corruption](#cve-2026-24747-torchloadweights_onlytrue-memory-corruption)
 
 ---
 
@@ -423,3 +424,16 @@ print(f"Likely member: {threshold_attack(metrics)}")
 - **Label-only attack:** When only the predicted class is returned (no confidence), use perturbation sensitivity: members are more robust to small perturbations.
 - **Augmentation attack:** Apply data augmentations; members maintain consistent predictions across augmentations.
 - **LiRA (Likelihood Ratio Attack):** Train multiple shadow models with/without the target sample; compare loss distributions.
+
+## CVE-2026-24747: `torch.load(weights_only=True)` Memory Corruption
+
+**Affected:** PyTorch 2.9.1 and earlier; fixed in 2.10.0 (advisory GHSA-63cw-57p8-fm3p, January 2026).
+
+The restricted unpickler did not validate opcodes and storage metadata fully. A crafted checkpoint corrupts heap memory when loaded with `weights_only=True`, which can become code execution:
+
+1. `SETITEM` / `SETITEMS` opcodes applied to a non-dictionary object.
+2. A storage whose declared element count does not match the data actually present in the archive.
+
+**Key insight:** A service that pins PyTorch below 2.10.0 and relies on `weights_only=True` is still attackable with a model file; the bug is memory corruption in the loader, not a forbidden-global bypass, so scanners that look for dangerous imports see nothing.
+
+**Source:** https://github.com/pytorch/pytorch/security/advisories/GHSA-63cw-57p8-fm3p

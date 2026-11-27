@@ -101,6 +101,7 @@ Index for crypto CTF challenges. Match what you observe to a row and read that f
 | Partial or biased ECDSA/Schnorr nonces | [lattice-and-lwe.md](lattice-and-lwe.md#hidden-number-problem-hnp-partial-nonce--biased-nonce-nullcon-hackim-2020-ledger-donjon-ctf-2020) |
 | LCG or affine recurrence leaking only high or low bits | [lattice-and-lwe.md](lattice-and-lwe.md#lcg-and-truncated-output-as-a-lattice-problem-x-mas-ctf-2018-fwordctf-2020) |
 | LWE samples; polynomial or negacyclic structure (Ring-LWE / Module-LWE); NTRU; GGH | [lattice-and-lwe.md](lattice-and-lwe.md#ring-lwe--module-lwe-recognition-notes-plaidctf-2016-dicectf-2022) |
+| Top bits of `v * (t_i + u)^(-1) mod p` leaked, `u` and `v` both secret (MIDHNP) | [lattice-and-lwe.md](lattice-and-lwe.md#modular-inversion-double-hidden-number-problem-midhnp-via-coppersmith-2026) |
 | Hidden subset or hidden subspace problem | [lattice-and-lwe.md](lattice-and-lwe.md#orthogonal-lattices-hssp--ahssp-style-recovery-zer0pts-ctf-2022) |
 | Binary knapsack / low-density subset sum | [lattice-and-lwe.md](lattice-and-lwe.md#subset-sum--knapsack-via-lattice-reduction-hitcon-ctf-2017-backdoorctf-2023) |
 | ML-KEM (Kyber) with q=3329, ML-DSA, Falcon; FO failure oracle; Mersenne AJPS | [post-quantum.md](post-quantum.md) |
@@ -111,6 +112,8 @@ Index for crypto CTF challenges. Match what you observe to a row and read that f
 | 5-10 consecutive outputs of `Math.floor(CONST * Math.random())` (V8) | [prng.md](prng.md#v8-xorshift128-state-recovery-mathrandom-prediction) |
 | Server exposes `random.random()` floats (3360+ observations) | [prng.md](prng.md) |
 | `x = r * x * (1 - x)` keystream (logistic map) | [prng.md](prng.md#logistic-map--chaotic-prng-seed-recovery-bypass-ctf-2025) |
+| Multiplicative LCG mod 2^n with unknown multiplier and half the bits truncated (Coppersmith finds nothing) | [prng-attacks.md](prng-attacks.md#truncated-multiplicative-lcg-mod-2n-with-unknown-multiplier-stern-not-coppersmith-dreamhack-2026) |
+| Seeded SageMath `random_element()` / `random_matrix` over `GF(p^k)` to reproduce (Sage version matters) | [prng-attacks.md](prng-attacks.md#sagemath-random_element-on-gfpk-prng-consumption-differs-by-version-kalmarctf-2026) |
 | MT seed recovery from sums, Java LCG with partial modulo, LCG to step backward, Rule 86 cellular automaton, DSA k from `random`, NTP-poisoned seed | [prng-attacks.md](prng-attacks.md) |
 | Braid group DH | [exotic-crypto.md](exotic-crypto.md#braid-group-dh--alexander-polynomial-multiplicativity-dicectf-2026) |
 | Tropical (min-plus) DH; Paillier; Hamming code interleaving; ElGamal universal re-encryption | [exotic-crypto.md](exotic-crypto.md) |

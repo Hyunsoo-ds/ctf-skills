@@ -45,6 +45,7 @@
 - [Python eval() Jail Escape via Tuple Injection (Codegate 2018)](#python-eval-jail-escape-via-tuple-injection-codegate-2018)
 - [Python f-string Config Injection via Stored eval (INShAck 2018)](#python-f-string-config-injection-via-stored-eval-inshack-2018)
 - [Hints Cheat Sheet](#hints-cheat-sheet)
+- [Format-Template-Only Jail With No Output: Address and Width Oracles (jailCTF 2026)](#format-template-only-jail-with-no-output-address-and-width-oracles-jailctf-2026)
 
 ---
 
@@ -1078,3 +1079,13 @@ for pad in range(20):
 **Key insight:** A prime-length check is not a security boundary — it is just a padding puzzle. Comments (`#`), semicolons, whitespace, and hex escapes (`\x41`) let you hit any prime in the allowed window without changing semantics. Combine with `__getitem__`/`__getattribute__` gadgets above to handle any additional filter the primal challenge layers on.
 
 **References:** PlaidCTF 2024 `impossible`/`one`/`primal` trio; JailCTF 2024 `filter'd`; ImaginaryCTF 2024 `calc`; DiceCTF 2023 `IRS`
+
+## Format-Template-Only Jail With No Output: Address and Width Oracles (jailCTF 2026)
+
+**Pattern:** input is used as `template.format(flag)` inside a bare `except:`; nothing is printed, and the only observable is how many prompts come back before the connection closes.
+
+- `{0[N].__len__}` formats a method-wrapper whose repr contains the address of the one-character string `flag[N]`. One-character strings are static singletons at a fixed stride, and ASLR moves them by whole pages, so `address % 4096` (computed offline from the same image) identifies the character from two hex digits of the repr.
+- A digit read from that repr becomes a length when placed in a width slot: `{0:{0[K]}{0[K]}{0[K]}}` pads to `111 * d`.
+- `{0[L]:.0}{0}` outputs the string unchanged but raises `IndexError` when `L` is out of range. Send probes with increasing `L` in one connection and count the survivors to read the length.
+
+**Source:** https://blog.roblab.us/jailctf-2026-format-write-up/

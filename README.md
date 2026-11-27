@@ -13,6 +13,7 @@ The skills here are meant for solver agents (Claude Code, Codex) that are starte
 - **Out-of-scope pieces were removed**: the writeup-search skill (`ctf-similar-search`), CTFd/Playwright platform driving and writeup generation as steps of `solve-challenge`, and the per-skill `Prerequisites` sections were deleted; the model/effort routing reference and the 43 pwnable.tw writeups were moved to `archive/`.
 - **Technique text was not rewritten.** In the reference files, kept lines are byte-identical to upstream; only the `SKILL.md` index tables are new wording. Everything that was taken out by judgement is in [`archive/`](archive/), under the same file name, so it can be put back.
 - **No CI.** The GitHub Actions workflows were removed; run the tests locally (see below).
+- **Additions after the diet are held to the same test.** New material goes in only if a current model answers the underlying facts wrongly without it, and each added section names its source. So far, pwn: glibc 2.42 / 2.43 allocator changes, House of Apple 2 on 2.42 / 2.43, three kernel notes (SLUB sheaves in 6.18+, invalid `kfree` to page UAF, slab page slack). Web: php2shell (CVE-2026-109618/109619) and two Next.js / React CVEs from 2026. Crypto: Stern's attack on truncated multiplicative LCGs, MIDHNP, SageMath `random_element()` version difference. Reverse: Python 3.13 / 3.14 decompiler status. AI/ML: CVE-2026-24747. Forensics: Windows 11 24H2 `RDMP` crash dumps, macOS 26 `App.MenuItem`. OSINT: 2026 service status changes. Misc: a format-template oracle.
 
 Total skill markdown went from about 3.6 MB to 2.4 MB (ctf-pwn 1,107 KB → 278 KB, ctf-reverse 510 KB → 253 KB). The other category skills only had their `SKILL.md` re-indexed; their reference files are unchanged. [`DIET_REPORT.md`](DIET_REPORT.md) (Korean) lists every moved section with the reason.
 
@@ -59,14 +60,14 @@ The `pat` mode shallow-clones [PayloadsAllTheThings](https://github.com/swisskyr
 
 | Skill | Reference files | Size | Covers |
 |-------|----------------:|-----:|--------|
-| **ctf-pwn** | 25 | 278 KB | Stack and heap exploitation, FSOP (House of Apple 2, older `_IO_FILE` targets), tcache/largebin on recent glibc, ROP and shellcode under constraints, seccomp bypass, format strings, VM/interpreter/JIT bugs, sandbox escape, Linux kernel (heap spray structures, mitigation bypass, eBPF, io_uring), Windows, WinDbg/IDA/Ghidra MCP. Five runnable pwntools templates in `ctf-pwn/scripts/`. |
-| **ctf-reverse** | 26 | 253 KB | Tool pitfalls (radare2/r2pipe, Unicorn, Frida, angr, Qiling), IDA/Ghidra/JADX MCP, anti-analysis, custom VMs, CTF reversing patterns, language- and platform-specific targets (Python bytecode, Go, Rust, Android, firmware, game engines), MBA simplification. |
-| **ctf-crypto** | 19 | 558 KB | RSA, ECC, DH, lattices and LWE, block and stream cipher attacks, hashes and MACs, PRNGs, ZKP, post-quantum, classic and exotic schemes. |
-| **ctf-web** | 23 | 550 KB | SQLi, SSTI, SSRF, XXE, deserialization, upload-to-RCE, XSS and CSP bypass, auth/JWT/OAuth/SAML, prototype pollution, Web3, CVE playbooks, Playwright and Burp MCP, a `requests` fuzzing toolkit, PayloadsAllTheThings index. |
-| **ctf-forensics** | 14 | 319 KB | Disk and memory images, filesystems and recovery, Windows and Linux artifacts, PCAP analysis, USB/HID captures, steganography (image, audio, video), hardware signals, 3D printing. |
-| **ctf-misc** | 14 | 249 KB | Python and bash jails, encodings and QR codes, audio, RF/SDR, DNS tricks, game and VM puzzles, Linux privilege escalation, notes for one-off puzzle types. |
-| **ctf-ai-ml** | 3 | 66 KB | Model weight attacks, adversarial examples, LLM prompt injection and jailbreaks. |
-| **ctf-osint** | 4 | 59 KB | Social media, geolocation and imagery, web and DNS recon, Playwright MCP. |
+| **ctf-pwn** | 25 | 287 KB | Stack and heap exploitation, FSOP (House of Apple 2, older `_IO_FILE` targets), tcache/largebin on recent glibc, ROP and shellcode under constraints, seccomp bypass, format strings, VM/interpreter/JIT bugs, sandbox escape, Linux kernel (heap spray structures, mitigation bypass, eBPF, io_uring), Windows, WinDbg/IDA/Ghidra MCP. Five runnable pwntools templates in `ctf-pwn/scripts/`. |
+| **ctf-reverse** | 26 | 254 KB | Tool pitfalls (radare2/r2pipe, Unicorn, Frida, angr, Qiling), IDA/Ghidra/JADX MCP, anti-analysis, custom VMs, CTF reversing patterns, language- and platform-specific targets (Python bytecode, Go, Rust, Android, firmware, game engines), MBA simplification. |
+| **ctf-crypto** | 19 | 562 KB | RSA, ECC, DH, lattices and LWE, block and stream cipher attacks, hashes and MACs, PRNGs, ZKP, post-quantum, classic and exotic schemes. |
+| **ctf-web** | 23 | 555 KB | SQLi, SSTI, SSRF, XXE, deserialization, upload-to-RCE, XSS and CSP bypass, auth/JWT/OAuth/SAML, prototype pollution, Web3, CVE playbooks, Playwright and Burp MCP, a `requests` fuzzing toolkit, PayloadsAllTheThings index. |
+| **ctf-forensics** | 14 | 322 KB | Disk and memory images, filesystems and recovery, Windows and Linux artifacts, PCAP analysis, USB/HID captures, steganography (image, audio, video), hardware signals, 3D printing. |
+| **ctf-misc** | 14 | 250 KB | Python and bash jails, encodings and QR codes, audio, RF/SDR, DNS tricks, game and VM puzzles, Linux privilege escalation, notes for one-off puzzle types. |
+| **ctf-ai-ml** | 3 | 68 KB | Model weight attacks, adversarial examples, LLM prompt injection and jailbreaks. |
+| **ctf-osint** | 4 | 61 KB | Social media, geolocation and imagery, web and DNS recon, Playwright MCP. |
 | **ctf-malware** | 4 | 41 KB | Obfuscated scripts, C2 protocols and traffic decryption, PE and .NET, MCP-assisted unpacking. |
 | **solve-challenge** | 0 | 7 KB | Dispatcher: recon, categorise, invoke the category skill, pivot when stuck, validate flag candidates. |
 | **ctf-writeup** | 0 | 4 KB | Submission-style writeup template. User-invoked only (`disable-model-invocation: true`). |

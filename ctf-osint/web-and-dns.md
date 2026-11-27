@@ -18,6 +18,7 @@
 - [TTF Glyph Contour Diffing for Obfuscated CAPTCHA (Square CTF 2018)](#ttf-glyph-contour-diffing-for-obfuscated-captcha-square-ctf-2018)
 - [Cross-Challenge Container IP Reuse (RITSEC 2018)](#cross-challenge-container-ip-reuse-ritsec-2018)
 - [Resources](#resources)
+- [Service Status Changes (2026)](#service-status-changes-2026)
 
 ---
 
@@ -341,3 +342,13 @@ diff glyph_out/font.glyf/zero.ttx reference/zero.ttx
 - **VirusTotal** - File/URL reputation
 - **WHOIS** - Domain registration
 - **Wayback Machine** - Historical snapshots
+
+## Service Status Changes (2026)
+
+Checked by a third-party audit in October 2026; verify before relying on any of them.
+
+- **X (Twitter) API:** the free tier ended in February 2026 (pay-per-use). Free user-ID-to-handle converters no longer work; `https://x.com/i/user/<id>` still resolves an ID. Archived profiles are indexed under the `twitter.com` domain in the Wayback Machine, not `x.com`.
+- **Wayback Machine:** since January 2026 the New York Times, USA Today and more than 340 local outlets limit or block archiving, so a missing recent snapshot of a news page does not mean the page never existed. The CDX API itself still works.
+- **GeoSpy:** no longer open to the public (government and enterprise customers only).
+
+**Sources:** https://maxintel.org/osint-tool-graveyard-2026.html, https://maxintel.org/wayback-osint-guide-2026.html, https://metactf.com/blog/flash-ctf-linked-traces/

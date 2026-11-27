@@ -43,7 +43,9 @@ Index for forensics CTF challenges. Match what you observe to a row and read tha
 | WMI event subscriptions (FilterToConsumerBindings with CommandLineEventConsumer) | [windows.md](windows.md#anti-forensics-detection-checklist) |
 | Memory dump (Volatility); disk image to mount or carve; VM/OVA/VMDK, VMware snapshots; coredump | [disk-and-memory.md](disk-and-memory.md) |
 | Volatility fails on a `.dmp` (view as raw RGB data) | [disk-and-memory.md](disk-and-memory.md#gimp-raw-memory-dump-visual-inspection-inshack-2018) |
+| Windows crash dump with `PAGEDU64` at 0 and `RDMP` at offset `0x2004` (Windows 11 24H2); Volatility 3 cannot read it | [disk-and-memory.md](disk-and-memory.md#windows-11-24h2-crash-dump-with-rdmp-layout-convert-before-volatility-3-securinets-quals-2026) |
 | Pre-collected Windows artifact ZIP (KAPE) | [disk-and-memory.md](disk-and-memory.md#windows-kape-triage-analysis-utctf-2026) |
+| macOS 26 user data: which menu items were selected (`~/Library/Biome/streams/restricted/App.MenuItem`) | [disk-and-memory.md](disk-and-memory.md#macos-26-tahoe-biome-stream-appmenuitem-menu-selections-with-timestamps) |
 | Android device data (`shared_prefs/`, SQLite in `/data/data/<package>/`) | [disk-and-memory.md](disk-and-memory.md#android-forensics) |
 | `docker save` export, layered tars | [disk-and-memory.md](disk-and-memory.md#container-forensics-docker) |
 | S3/GCP/Azure bucket with versioning | [disk-and-memory.md](disk-and-memory.md#cloud-storage-forensics-aws-s3--gcp--azure) |

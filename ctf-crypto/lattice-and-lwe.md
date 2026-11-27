@@ -20,6 +20,7 @@
 - [Subset Sum / Knapsack via Lattice Reduction](#subset-sum--knapsack-via-lattice-reduction-hitcon-ctf-2017-backdoorctf-2023)
 - [Common Failure Modes](#common-failure-modes)
 - [Quick Checklist Before You Commit to Lattices](#quick-checklist-before-you-commit-to-lattices)
+- [Modular Inversion Double Hidden Number Problem (MIDHNP) via Coppersmith (2026)](#modular-inversion-double-hidden-number-problem-midhnp-via-coppersmith-2026)
 
 ---
 
@@ -959,3 +960,20 @@ See `post-quantum.md` for full 6x6 AJPS shifts, `flatten_mlkem` implementation, 
 - If `LLL` almost works, did I try `BKZ` or Babai?
 - If the instance is polynomial-based, did I first flatten it into coefficient vectors?
 If most answers are "yes", the challenge is very likely meant to be solved with lattice reduction.
+
+## Modular Inversion Double Hidden Number Problem (MIDHNP) via Coppersmith (2026)
+
+**Recognition:** the most significant bits of `z_i = v * (t_i + u)^(-1) mod p` are leaked for known `t_i`, with **both** `u` and `v` secret (reference instance: 1536-bit `p`, about 58% of each output kept, 8 samples). This is MIDHNP, not plain MIHNP; the MIHNP lattice alone yields nothing.
+
+Ding, Dai, Wu, Wang and Zhang, "Coppersmith's Method for Solving Modular Inversion Hidden Number Problem via Determinant-Based Elimination", ePrint 2026/423, section 3.2, eliminates the hidden pair and shows MIDHNP is no harder than MIHNP. With `jvdsn/crypto-attacks`:
+
+```python
+L, monomials = small_roots.create_lattice(R, list(shifts.values()), [X] * count, order="degrevlex")
+B = L.LLL(algorithm="flatter")
+polys = small_roots.reconstruct_polynomials(B, None, p ** 2, monomials, bounds)
+roots = next(small_roots.find_roots(R, polys, method="groebner"))   # the unknown low parts e_i
+```
+
+Then `z_i = y_i * X + e_i`, `u = (t_1 z_1 - t_0 z_0) * (z_0 - z_1)^(-1) mod p` and `v = z_0 * (u + t_0) mod p`.
+
+**Source:** https://zyphensvc.com/blog/2026/09/13

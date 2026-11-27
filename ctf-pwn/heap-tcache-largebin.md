@@ -222,3 +222,32 @@ pwn = malloc(0x40)  # == target → arbitrary write (e.g., __free_hook / _IO_lis
 **Why 2.39 matters:** On 2.39, `calloc` bypasses tcache, so House of Tangerine's `count` corruption can be stabilized with `calloc` allocations that don't affect counts. On 2.41+, `calloc` shares the tcache path and decrements the same `counts[]` entry, so the attacker must account for it or use `count 7` saturation to force the unsorted bin path explicitly.
 
 **References:** House of Tangerine — 2024 CTF, glibc 2.39 adaptation of House of Muney / tcache stash.
+
+## glibc 2.42 / 2.43 Allocator Changes (Ubuntu 26.04 ships 2.43)
+
+Check the libc version first. Recipes written for 2.39 (previous section) break at 2.42 and again at 2.43.
+
+| Allocator state | 2.39 | 2.42 | 2.43 |
+|-----------------|------|------|------|
+| fastbins, `malloc_consolidate` | present | present | **removed** (`mallopt(M_MXFAST)` is a no-op) |
+| default tcache depth per bin (`TCACHE_FILL_COUNT`) | 7 | 7 | **16** |
+| tcache bins (`TCACHE_MAX_BINS`) | 64 | 76 = 64 small + 12 large | 76 |
+| per-bin `uint16_t` array | `counts[]` (chunks in bin) | `num_slots[]` (free slots left) | `num_slots[]` |
+| `entries[]` offset in `tcache_perthread_struct` | `+0x80` | `+0x98` (76 x 2 bytes; confirm in gdb) | `+0x98` |
+| double-free scan when `e->key == tcache_key` | the chunk's own bin | all 76 bins | all 76 bins |
+| small chunk leaving the normal free path | unsorted bin first | straight to its small bin (since 2.41) | straight to its small bin |
+| largebin insertion | no `nextsize` check | `nextsize` integrity check added | same |
+| large tcache (chunks above `0x410`) | none | 12 bins, used only if `glibc.malloc.tcache_max` is raised (max 4194304); a bin holds several sizes sorted ascending | same, but retrieval needs the exact chunk size; mmapped chunks may enter tcache |
+| tcache metadata initialisation | at first malloc | at first malloc | lazy; the first eligible free can create it |
+| mmapped chunk total size | `prev_size + chunksize` | same | `prev_size + chunksize + CHUNK_HDR_SZ` (`0x10` on x86-64) |
+
+Consequences:
+
+- **2.43:** every fastbin technique is gone (fastbin dup, `fd` corruption, reverse-into-tcache, `global_max_fast`). With tcache full, a small free is consolidated with its neighbours immediately. Seven frees of one size no longer fill a tcache bin; it takes 16.
+- **2.42+:** how2heap `large_bin_attack` and `fastbin_reverse_into_tcache` abort as written. Changing a freed chunk's size field no longer hides it from the double-free scan.
+- **2.42+:** "tcache relative write" is dead. On 2.30 to 2.41, overwriting `mp_.tcache_bins` with a large value (a largebin attack is enough) lets an oversized request compute a `tc_idx` past `tcache_perthread_struct`, so a count and a chunk pointer are written at a chosen heap offset. 2.42 compares the index against the constant `TCACHE_SMALL_BINS`.
+- **2.42 only:** a fastbin loop still yields a duplicate. With tcache empty and 8 chunks in a fastbin, point the last chunk's `fd` at the second chunk; the next `malloc` moves 7 entries into tcache and leaves that chunk in both lists, so after draining six entries two `malloc` calls return the same pointer.
+
+**Key insight:** On 2.42+ forge `num_slots` as "room left" (0 disables a bin) and place `entries` at `+0x98`. On 2.43 plan around tcache, small bins and unsorted/large bins only, with depth 16.
+
+**Sources:** https://www.andsopwn.com/blog/glibc243/, https://www.converter258.cn/research/glibc-large-tcache/, https://d4r30.github.io/heap-exploit/2025/11/25/tcache-relative-write.html, https://github.com/shellphish/how2heap/issues/204

@@ -79,7 +79,7 @@ For complex scenarios (CSRF tokens, frontend encryption, JSON APIs, Basic Auth, 
 | OAuth/OIDC flow, SAML SSO, CORS headers, CI/CD variables, identity provider API, login page you can modify | [auth-infra.md](auth-infra.md) |
 | Node.js app merging user JSON into objects (prototype pollution); `vm` sandbox; Pug | [node-and-prototype.md](node-and-prototype.md) |
 | Smart contract frontend or blockchain-integrated app (Solidity, proxies, delegatecall, Groth16) | [web3.md](web3.md) |
-| Banner, header, dependency leak, or version string naming a product (Next.js, curl, Uvicorn, Gogs, ExifTool, WeasyPrint, Ruby-SAML, PaperCut, Zabbix, Apache, RevSlider) | [cves.md](cves.md) |
+| Banner, header, dependency leak, or version string naming a product (PHP before the October 2026 fix, Next.js / React Server Components, curl, Uvicorn, Gogs, ExifTool, WeasyPrint, Ruby-SAML, PaperCut, Zabbix, Apache, RevSlider) | [cves.md](cves.md) |
 | Confirmed web-heavy and the long exploit catalog is needed (quick references, multi-stage chains, 2025/2026 patterns) | [field-notes.md](field-notes.md) |
 | A Playwright MCP or Burp Suite MCP server is connected (admin-bot reproduction, DOM/console/network inspection, raw requests, Collaborator) | [tools-mcp.md](tools-mcp.md) |
 | Need a `requests` session scaffold, a Burp-Intruder-like fuzzer, header/param spray, or proxying | [python-requests.md](python-requests.md) |

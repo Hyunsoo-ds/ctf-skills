@@ -29,6 +29,7 @@ Index for AI/ML CTF challenges. Match what you observe to a row and read that fi
 | Need two distinct inputs that produce identical encoder output | [model-attacks.md](model-attacks.md#neural-network-encoder-collision-rootaccess2026) |
 | Only a query API to the model; need its parameters or decision boundary | [model-attacks.md](model-attacks.md#model-extraction-via-query-api) |
 | Must decide whether a sample was in the training data (confidence score distribution) | [model-attacks.md](model-attacks.md#membership-inference-attack) |
+| Service loads an uploaded checkpoint with `torch.load(weights_only=True)` on PyTorch below 2.10.0 | [model-attacks.md](model-attacks.md#cve-2026-24747-torchloadweights_onlytrue-memory-corruption) |
 | Classifier must misclassify a visually unchanged input (FGSM, PGD, C&W) | [adversarial-ml.md](adversarial-ml.md#adversarial-example-generation-fgsm-pgd-cw) |
 | A patch placed in the scene must cause misclassification | [adversarial-ml.md](adversarial-ml.md#adversarial-patch-generation) |
 | You control training data; backdoor trigger in a model | [adversarial-ml.md](adversarial-ml.md#data-poisoning-foundational) |

@@ -15,6 +15,9 @@
 - [PTE Overlap Primitive for File Write (DiceCTF 2026)](#pte-overlap-primitive-for-file-write-dicectf-2026)
 - [Kernel addr_limit Bypass via Failed File Open (Midnight Sun CTF 2018)](#kernel-addr_limit-bypass-via-failed-file-open-midnight-sun-ctf-2018)
 - [Custom binfmt Loader OOB Read + clear_user for Privesc (CONFidence Teaser 2019)](#custom-binfmt-loader-oob-read--clear_user-for-privesc-confidence-teaser-2019)
+- [Invalid kfree: SLUB Object UAF to Page UAF (kernelCTF CVE-2026-23111)](#invalid-kfree-slub-object-uaf-to-page-uaf-kernelctf-cve-2026-23111)
+- [SLUB Sheaves and Barn (Linux 6.18+; per-CPU partial lists removed in 7.0)](#slub-sheaves-and-barn-linux-618-per-cpu-partial-lists-removed-in-70)
+- [Slab Tail Object via Freelist Poisoning (b01lers CTF 2026)](#slab-tail-object-via-freelist-poisoning-b01lers-ctf-2026)
 
 ---
 
@@ -244,3 +247,30 @@ system("/bin/umount /tmp 2>/dev/null");
 ## Custom binfmt Loader OOB Read + clear_user for Privesc (CONFidence Teaser 2019)
 
 **Key insight:** Custom `binfmt_misc`-style loaders are a fertile target because they parse attacker-supplied headers *before* `install_exec_creds` commits the per-exec credential struct. Any primitive that touches `bprm` in that window (OOB read to leak `bprm->cred`, arbitrary `_clear_user` to zero cred fields, `vm_mmap` with controlled flags/prot for kernel-aided RWX) composes into privesc without needing a traditional kernel memory-corruption chain. Always audit `load_*_binary` functions in custom modules for (a) bounds on header offsets and counts, (b) `access_ok`/range checks on `addr`/`length` arguments passed to `_clear_user`/`copy_to_user`, and (c) side-channel info leaks via `printk`.
+
+## Invalid kfree: SLUB Object UAF to Page UAF (kernelCTF CVE-2026-23111)
+
+**Key insight:** A UAF that can only corrupt a refcount of a cross-cache overlapping object is enough. The premature `kfree` it causes leaves a dangling pointer; once the slab page behind it is reused as a non-slab page (pipe buffer), a second `kfree` on that pointer frees the page (`free_large_kmalloc` only warns for order 0), and a page-table spray over it gives physical read/write with no kernel address leak.
+
+- Works against `CONFIG_RANDOM_KMALLOC_CACHES`, because the primitive ends up at page level.
+- Blocked by `CONFIG_SLAB_VIRTUAL` (kernelCTF mitigation instance): slab virtual addresses are unmapped when the slab page is freed, so the stale pointer faults.
+
+**Source:** https://github.com/google/security-research/blob/master/pocs/linux/kernelctf/CVE-2026-23111_cos/docs/novel-techniques.md
+
+## SLUB Sheaves and Barn (Linux 6.18+; per-CPU partial lists removed in 7.0)
+
+Check the kernel version before reusing a cross-cache recipe. Sheaves were merged in 6.18; in 7.0 the active slab and the per-CPU partial list were removed, so `cpu_partial` reads 0 and recipes that count objects to overflow the per-CPU partial list no longer apply.
+
+- Each CPU has a main `slab_sheaf` (plus optional `spare` and `rcu_free`); each node has a barn of sheaves.
+- A sheaf stores raw object pointers in `objects[]` with a `size` counter: allocation returns `objects[--size]`, free stores `objects[size++]`.
+- An object sitting in a sheaf is still marked allocated in its slab and has **no** freelist pointer written into it; the encoded `next` pointer at `kmem_cache::offset` only appears once the object is returned to the slab.
+
+**Key insight:** On 6.18+ a freed object may not carry a freelist pointer at all, and it only counts as free in its slab after the sheaf hands it back, which changes how a slab page is emptied for cross-cache. The source describes a working strategy for 7.1 and notes that timing-side-channel stabilisation got harder.
+
+**Source:** https://blog.ktranowl.site/posts/cross-cache-attacks-slub-sheaf-barn-mechanism-linux-7-1/
+
+## Slab Tail Object via Freelist Poisoning (b01lers CTF 2026)
+
+**Key insight:** When objects do not fill the slab page exactly (160-byte objects: 25 per page, 96 bytes of slack), a poisoned freelist entry pointing at the slack yields an object that spans into the next physical page. Spray `struct file` behind it to read `f_cred`, then poison again to `cred - 16`. Read the flag immediately after zeroing a `cred`: any later `prepare_creds()` dereferences the pointers that were zeroed with it.
+
+**Source:** https://ctfbase.com/writeup/20260419_b01lersc_multifiles

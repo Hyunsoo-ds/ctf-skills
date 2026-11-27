@@ -12,6 +12,7 @@ FILE-structure (_IO_FILE) exploitation for libc 2.23-2.27+: fastbin→stdout vta
 - [Unsorted Bin Corruption via mp_ Structure (HITCON 2017)](#unsorted-bin-corruption-via-mp_-structure-hitcon-2017)
 - [realloc(ptr, 0) as free() for UAF (AceBear 2018)](#reallocptr-0-as-free-for-uaf-acebear-2018)
 - [Single-Byte Reference Counter Wraparound to UAF (WhiteHat Grand Prix 2018)](#single-byte-reference-counter-wraparound-to-uaf-whitehat-grand-prix-2018)
+- [House of Apple 2 on glibc 2.42 / 2.43 — Still Viable, stdout In-Place Variant (CyberTEK 3.0 2026)](#house-of-apple-2-on-glibc-242--243--still-viable-stdout-in-place-variant-cybertek-30-2026)
 
 ---
 
@@ -159,3 +160,27 @@ rop = flat([
 ## Single-Byte Reference Counter Wraparound to UAF (WhiteHat Grand Prix 2018)
 
 **Pattern:** A struct stores its own reference count in a `uint8_t` field. The object is freed only when `refcount == 0`, but because the counter wraps at 256, calling the `addref()` path 256 times brings `refcount` back to zero while every outstanding handle still holds a live pointer. The next call to `release()` frees the object — all other handles become dangling.
+
+## House of Apple 2 on glibc 2.42 / 2.43 — Still Viable, stdout In-Place Variant (CyberTEK 3.0 2026)
+
+House of Apple 2 still works on glibc 2.42 and 2.43 (Ubuntu 26.04, Fedora 44): the wide vtable is still dispatched without a range check.
+
+`struct _IO_FILE` on 2.43 has fields that older layouts lack, so take offsets from the target libc instead of a 2.35 template: `_flags2` is a 24-bit field followed by `char _short_backupbuf[1]`, and after `_freeres_buf` come `struct _IO_FILE **_prevchain`, `int _mode`, `int _unused3`, `__uint64_t _total_written`, `char _unused2[8]`.
+
+When the write lands directly on `_IO_2_1_stdout_` (no separate fake FILE on the heap), the whole chain fits inside stdout itself. From a glibc 2.42 solve:
+
+```python
+fake_file               = FileStructure()
+fake_file.flags         = u64(b"A;sh".ljust(8, b"\x00"))   # _flags reads as "A;sh" -> system("A;sh")
+fake_file._lock         = libc.sym._IO_2_1_stdout_ + 0x500 # any writable address
+fake_file._IO_write_ptr = libc.sym._IO_2_1_stdout_ - 0x38
+fake_file._IO_write_end = libc.sym.system
+fake_file._wide_data    = libc.sym._IO_2_1_stdout_ - 0xb8
+fake_file.vtable        = libc.sym._IO_wfile_jumps - 0x20
+```
+
+The shifted `vtable` and the `_wide_data` that points back into stdout make `_IO_OVERFLOW(stdout, EOF)` at `exit()` end in `system(stdout)`; `_flags` doubles as the command string, and `A;sh` survives because the shell treats `;` as a separator.
+
+**Key insight:** On 2.42/2.43 keep using the wide-vtable path, but rebuild field offsets from the target libc and consider overlapping `_wide_data` with the FILE itself when only one contiguous write into stdout is available.
+
+**Sources:** https://x-0r.com/posts/CyberTEK-3.0---PWN-Writeups, https://jazho76.github.io/house_of_apple_2/ (glibc 2.43 walkthrough)

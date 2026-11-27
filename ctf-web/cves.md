@@ -27,6 +27,9 @@ Specific CVEs and vulnerability patterns. For Node.js CVEs (flatnest, Happy-DOM)
 - [CVE-2012-0053: Apache HttpOnly Cookie Leak via 400 Bad Request (RC3 CTF 2016)](#cve-2012-0053-apache-httponly-cookie-leak-via-400-bad-request-rc3-ctf-2016)
 - [CVE-2014-9735: WordPress RevSlider Upload + MySQL load_file() SSH Pivot (TAMUctf 2019)](#cve-2014-9735-wordpress-revslider-upload--mysql-load_file-ssh-pivot-tamuctf-2019)
 - [Detection Checklist](#detection-checklist)
+- [CVE-2026-109618 / CVE-2026-109619: PHP "php2shell" Pre-Auth RCE (HITCON CTF 2026)](#cve-2026-109618--cve-2026-109619-php-php2shell-pre-auth-rce-hitcon-ctf-2026)
+- [CVE-2026-126187: React Server Components `use cache` Over-Read to Server Action Call](#cve-2026-126187-react-server-components-use-cache-over-read-to-server-action-call)
+- [CVE-2026-119348: Next.js Response-Queue Poisoning via Stale Compressed Framing](#cve-2026-119348-nextjs-response-queue-poisoning-via-stale-compressed-framing)
 
 ---
 
@@ -368,3 +371,38 @@ ssh -i rsa.key root@172.30.0.3
 8. **GitLab with SAML SSO** — check version for ruby-saml CVE-2024-45409
 9. **PaperCut NG** — check for `/app?service=page/SetupCompleted` unauthenticated access
 10. **Zabbix trapper port** (10051) — audit log SQLi via `clientip` field
+
+## CVE-2026-109618 / CVE-2026-109619: PHP "php2shell" Pre-Auth RCE (HITCON CTF 2026)
+
+**Affected:** PHP before 8.5.12, 8.4.27, 8.3.36, 8.2.35 (fixed 21 Oct 2026); 8.1 and older are affected and unpatched upstream. Every SAPI that serves web requests: `mod_php` (highest risk), PHP-FPM, php-cgi, FrankenPHP, LiteSpeed.
+
+- **CVE-2026-109618** (GHSA-w8hw-w9fx-j79w): `memory_limit` is enforced by a `longjmp()` bailout. If the out-of-memory error fires while request data is only partly initialised (for example during multipart upload parsing), request shutdown frees memory that was never initialised and may still hold attacker data.
+- **CVE-2026-109619** (GHSA-6wmf-4rv5-p3rp): request-owned global state survives a fatal error after its heap is freed; the next request handled by the same worker uses the stale pointer before normal initialisation resets it.
+
+SAPI differences seen in the CTF:
+
+- `mod_php` still runs request shutdown after a failed startup, so one unauthenticated request can trigger it before any application code runs.
+- PHP-FPM kills the child when request startup fails, so the producer must run inside the application. WordPress loads options and transients through `maybe_unserialize()`; running out of memory after `php_var_unserialize_init()` and before `php_var_unserialize_destroy()` leaves `BG(unserialize).data` pointing into the freed request heap. The next **multipart** request reaches session upload-progress decoding before that state is cleared.
+- Reliability depends on fingerprinting the exact PHP version, `memory_limit`, `session.upload_progress` setting and session path first; heap geometry differs per build.
+
+**Sources:** https://www.cert.europa.eu/publications/security-advisories/2026-018/, https://strangek.vercel.app/blog/writeups/hitcon-26/php2shell-real
+
+## CVE-2026-126187: React Server Components `use cache` Over-Read to Server Action Call
+
+**Affected:** `react-server-dom-webpack` / `-parcel` / `-turbopack` 19.0.0-19.0.8, 19.1.0-19.1.9, 19.2.0-19.2.8, 19.3.0 (fixed 19.0.9, 19.1.10, 19.2.9, 19.3.1); Next.js 16.0.0-16.4.0 with App Router and Cache Components (fixed 16.4.1).
+
+**Prerequisite:** a `use cache` function whose result carries several typed arrays over one shared `ArrayBuffer` plus an attacker-controlled value.
+
+**Mechanism:** the Flight serializer detaches the shared buffer on the first view and writes later views with a length header but no payload. Reading the cached stream back, the decoder consumes the declared length, over-reads into attacker bytes and resumes parsing there. Forged rows at the resume offset (`6:["<arg>"]`, `5:{"id":"<action id>","bound":"$@6"}`, `4:{"then":"$h5"}`) make the cached value a thenable whose `then` is a real Server Action. A plain `GET` with the crafted parameter is enough; no multipart body and no `Next-Action` header. Find the action id in the page or its client chunks (`$ACTION_ID_...` or `createServerReference(...)`).
+
+**Source:** https://github.com/briskets/cve-2026-126187-poc (PoC and lab; advisories GHSA-xqc2-xf4c-x3h3, GHSA-673q-mjm6-r5xr)
+
+## CVE-2026-119348: Next.js Response-Queue Poisoning via Stale Compressed Framing
+
+**Affected:** self-hosted `next start`, 16.0.0-16.4.4 (fixed 16.4.5) and 15.x up to 15.5.28 (fixed 15.5.29). Not the Vercel platform.
+
+**Mechanism:** Node `fetch` decompresses a gzip upstream body but keeps the upstream `content-length` and `content-encoding` headers. A handler that returns the fetched `Response` unchanged (`return fetch(url)`, also via the fetch cache or Node-runtime middleware) sends the longer decoded body under the compressed length. Node writes the extra bytes and keeps the connection alive, so an HTTP/1.1 reverse proxy that pipelines requests on a shared backend connection (HAProxy `http-reuse always`, Node-based proxies) parses the overflow as the next response: the following client receives attacker bytes, and its real response is delivered to the attacker's next request.
+
+**Payload:** upstream body `P = "A"*n + "HTTP/1.1 200 OK\r\ncontent-length: 8\r\n\r\ninjected"` with `n` chosen so that `n == len(gzip(P))` (a fixed point; 70 in the reference lab).
+
+**Source:** https://github.com/aheybati/cve-2026-119348 (GHSA-pc58-hwjq-p385)

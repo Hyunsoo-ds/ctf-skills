@@ -18,6 +18,8 @@
 - [Brotli Blob Detection via ASCII-Art Signature (ASIS Finals 2018)](#brotli-blob-detection-via-ascii-art-signature-asis-finals-2018)
 - [corkami/pocs MD5 PDF Collision Generation (35C3 2018)](#corkamipocs-md5-pdf-collision-generation-35c3-2018)
 - [See Also](#see-also)
+- [Windows 11 24H2 Crash Dump with RDMP Layout: Convert Before Volatility 3 (Securinets Quals 2026)](#windows-11-24h2-crash-dump-with-rdmp-layout-convert-before-volatility-3-securinets-quals-2026)
+- [macOS 26 (Tahoe) Biome Stream `App.MenuItem`: Menu Selections With Timestamps](#macos-26-tahoe-biome-stream-appmenuitem-menu-selections-with-timestamps)
 
 ---
 
@@ -489,3 +491,39 @@ md5sum target1.pdf target2.pdf    # identical
 
 - [disk-advanced.md](disk-advanced.md) - Advanced disk and memory techniques (deleted partition recovery, ZFS forensics, GPT GUID encoding, VMDK sparse parsing, memory dump string carving, ransomware key recovery, WordPerfect macro XOR, minidump ISO 9660 recovery, APFS snapshot recovery, RAID 5 XOR recovery, Kyoto Cabinet hash DB forensics)
 - [disk-recovery.md](disk-recovery.md) - Disk recovery and extraction patterns (LUKS master key recovery, PRNG timestamp seed brute-force, VBA macro binary recovery, FemtoZip decompression, XFS reconstruction, tar duplicate entry extraction, nested matryoshka filesystem extraction, anti-carving via null byte interleaving)
+
+## Windows 11 24H2 Crash Dump with RDMP Layout: Convert Before Volatility 3 (Securinets Quals 2026)
+
+**Recognition:** `PAGEDU64` at offset 0 as usual, but `RDMP` at offset `0x2004` and `DumpType` `0xA` at header offset `0xF98`. `vol -f ctf.dmp windows.info` fails or crashes: this "bitmap" layout stores only used pages back to back, with a run table that stock Volatility 3 does not map.
+
+RDMP header at `0x2000`: `+0x10` QWORD metadata size, `+0x18` QWORD file offset of the first data page, `+0x20` DWORD number of runs, `+0x30` array of `(BasePage, PageCount)` QWORD pairs. Rebuild a flat image by writing each run at `BasePage * 4096`:
+
+```python
+# rdmp2raw.py — usage: python rdmp2raw.py ctf.dmp mem.raw
+import struct, sys
+src, dst = sys.argv[1], sys.argv[2]
+f = open(src, "rb"); f.seek(0x2000); h = f.read(0x100)
+msz, fpo = struct.unpack_from("<2Q", h, 0x10)       # metadata size, offset of the first page
+n = struct.unpack_from("<I", h, 0x20)[0]            # number of runs
+runs = [struct.unpack_from("<2Q", h, 0x30 + 16 * i) for i in range(n)]
+out = open(dst, "wb"); off = fpo
+for base, cnt in runs:
+    f.seek(off); out.seek(base * 4096)               # put each run at its physical address
+    left = cnt * 4096
+    while left:
+        chunk = f.read(min(left, 64 << 20)); out.write(chunk); left -= len(chunk)
+    off += cnt * 4096
+out.truncate((runs[-1][0] + runs[-1][1]) * 4096)
+```
+
+After conversion `windows.info`, `pslist`, `modules`, `driverirp` and `filescan` work (`NTBuildLab 26100` = Windows 11 24H2).
+
+**Key insight:** The same dump planted ten plaintext flag-format strings as decoys, including inside a tampered Defender signature database. Do not report a flag-shaped string from `strings`; tie the flag to the artifact the scenario is about (here a loaded third-party driver).
+
+**Sources:** https://pulgaa.com/writeups/securinets-quals-2026-dumppwn, https://ctfbase.com/writeup/20261017_securinets2026_dumpwn
+
+## macOS 26 (Tahoe) Biome Stream `App.MenuItem`: Menu Selections With Timestamps
+
+New in macOS 26: `~/Library/Biome/streams/restricted/App.MenuItem/local` records the exact text of each menu item the user selected, with a timestamp. Records are SEGB-encapsulated protobuf; common commercial tools did not parse this stream as of June 2026. Export the files and run `ccl_segb_cli.py` from `ccl-segb`. The stream holds menu text only, so a file name appears only when the menu item itself contains it (for example a "Recent" entry).
+
+**Source:** https://unit42.paloaltonetworks.com/new-macos-artifact-discovered/

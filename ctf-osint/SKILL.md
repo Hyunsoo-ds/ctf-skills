@@ -47,6 +47,7 @@ Index for OSINT CTF challenges. Match what you observe to a row and read that fi
 | Google dorking; Google Image results need filtering (TBS filters) | [web-and-dns.md](web-and-dns.md) |
 | Google Docs/Sheets link | [web-and-dns.md](web-and-dns.md) |
 | Domain to investigate: DNS TXT, zone transfers, Wayback Machine, WHOIS (reverse, historical, IP/ASN) | [web-and-dns.md](web-and-dns.md) |
+| A lookup service fails or returns nothing in 2026 (X API, Wayback snapshots of news sites, GeoSpy) | [web-and-dns.md](web-and-dns.md#service-status-changes-2026) |
 | 40 hex chars (SHA-1, Tor fingerprint); Tor relay | [web-and-dns.md](web-and-dns.md) |
 | GitHub repository (issue comments, PR reviews, commit messages, wiki edits) | [web-and-dns.md](web-and-dns.md) |
 | Telegram bot reference | [web-and-dns.md](web-and-dns.md) |

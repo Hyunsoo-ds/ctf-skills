@@ -15,6 +15,7 @@
 - [Non-Bijective Substitution Cipher Reversing](#non-bijective-substitution-cipher-reversing)
 - [FRACTRAN Program Inversion (Boston Key Party 2016)](#fractran-program-inversion-boston-key-party-2016)
 - [GNU Make Turing Machine Simulator (Hack.lu 2018)](#gnu-make-turing-machine-simulator-hacklu-2018)
+- [Python 3.13 / 3.14 `.pyc`: Decompiler Status (mid-2026)](#python-313--314-pyc-decompiler-status-mid-2026)
 
 ---
 
@@ -218,3 +219,14 @@ cd Python-3.14.0a4 && ./configure && make -j$(nproc)
 ## GNU Make Turing Machine Simulator (Hack.lu 2018)
 
 **Key insight:** `Makefile` is Turing-complete via recursive `$(eval)` and string substitution, so any CTF that ships "just a Makefile" can be hiding a full interpreter. The fastest reverse path is to extract the transition table as text, decode each word, and either simulate locally or search public busy-beaver databases — most hand-rolled BB machines match published ones within the first 6 states. Use `make -n` to see expanded commands without executing, and `make -d` to watch the recursive eval graph.
+
+## Python 3.13 / 3.14 `.pyc`: Decompiler Status (mid-2026)
+
+| Target | Magic | `pycdc` (zrax master, April 2026) | What works |
+|--------|-------|-----------------------------------|------------|
+| 3.13 | 3571 (`f3 0d 0d 0a`) | Imports and signatures only; bodies become `pass` with `# WARNING: Decompyle incomplete`. Fails on `MAKE_FUNCTION (122)` (its 3.13 table maps opcode 26, a pre-release numbering), `CALL_KW (247)` and `TO_BOOL (123)` | `pycdas` disassembles 3.13 correctly; PyLingual gives partial source |
+| 3.14 | 3627 (`2b 0e 0d 0a`) | `Bad MAGIC!` from both `pycdc` and `pycdas` | Fork `Youchuang-Studio/pycdc-rapid` claims 3.14 support; otherwise `dis` |
+
+Fallback for both: skip the 16-byte header, `marshal.loads` the rest and run `dis` under the **same** Python minor version that produced the file.
+
+**Source:** https://github.com/zrax/pycdc/issues/606

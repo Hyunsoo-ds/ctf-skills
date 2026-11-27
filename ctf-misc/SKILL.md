@@ -28,6 +28,7 @@ Index for miscellaneous CTF challenges. Match what you observe to a row and read
 | Python jail / sandbox: restricted builtins, blocked characters, audit hooks, length limits | [pyjails.md](pyjails.md) |
 | Python jail exposing an oracle (`L()` = length, `Q(i,x)` = compare, `S(guess)` = submit) | [pyjails.md](pyjails.md) |
 | Jail with no calls, no quotes; `+` blocked; only 2 characters (`1` and `+`) allowed; input must be a quine | [pyjails.md](pyjails.md) |
+| Input used only as a `str.format` template on the flag, no output visible | [pyjails.md](pyjails.md#format-template-only-jail-with-no-output-address-and-width-oracles-jailctf-2026) |
 | Config values rendered through an f-string | [pyjails.md](pyjails.md#python-f-string-config-injection-via-stored-eval-inshack-2018) |
 | Bash jail / restricted shell (rbash, restricted character set, echo-only, closed stdout) | [bashjails.md](bashjails.md) |
 | Restricted shell without cat/less/head | [bashjails.md](bashjails.md#histfile-trick-for-restricted-shell-file-reads-bctf-2016) |
