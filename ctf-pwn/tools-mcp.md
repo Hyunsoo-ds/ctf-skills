@@ -18,15 +18,6 @@ Repository: `https://github.com/svnscha/mcp-windbg` (MIT). Bridges WinDbg's
 `cdb.exe` (user mode) and `kd.exe` (kernel mode) to the agent, so dump triage,
 live breakpoint-driven exploitation, and kernel debugging all run as tool calls.
 
-**Setup:**
-
-```bash
-# Needs the Windows SDK "Debugging Tools for Windows" (provides cdb.exe + kd.exe),
-# usually C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\
-uv tool install mcp-server-windbg     # or: pip install mcp-server-windbg
-claude mcp add mcp-windbg -- mcp-windbg
-```
-
 ### Session model — read this first
 
 Every tool except `list_dumps` is **session-addressed**. `open_*` returns a
@@ -187,16 +178,6 @@ close_kd_session <sid> resume=true
 exploit *and* verifies the steal landed. Kernel memory reads are slow — raise
 `timeout_seconds` rather than assuming a hang.
 
-**Key insight:** the MCP's value is not "WinDbg without the GUI" — it is that
-breakpoints, memory patches, and memory scans become *agent-drivable*. The
-fastest Windows CTF paths are usually not a clean exploit at all: scan committed
-regions for `flag{`, set a hardware read-watchpoint on the flag buffer, or
-`eb`/`r rip=` your way past the check. Reach for those before writing a ROP
-chain — but fix symbols first, because a mis-symbolized `!analyze -v` will
-confidently point you at the wrong function. For
-interactive local work x64dbg remains the GUI alternative (see
-[../ctf-reverse/tools-dynamic.md](../ctf-reverse/tools-dynamic.md#x64dbg-windows-debugger)).
-
 ---
 
 ## IDA / Ghidra MCP for Exploit Development
@@ -217,19 +198,3 @@ decompile_function <win/backdoor>   # confirm a ret2win target + required args
 list_methods offset=0 limit=100     # locate system/execve wrappers — page past 100!
 disassemble_function address=<gadget_addr>  # ONLY when hunting exact bytes for gadgets
 ```
-
-**Where MCP helps most in pwn:**
-
-- Locating the bug: read the handler as pseudo-C to see the missing bounds check
-  instead of eyeballing assembly.
-- Finding ret2win / magic-value functions and their exact argument requirements.
-- Recovering struct layouts (`set_function_prototype`, `declare_c_type` in IDA)
-  so heap-overflow offsets are exact.
-- Confirming the comparison direction for canary/flag checks before committing to
-  an exploit strategy (see [SKILL.md](SKILL.md#protection-implications-for-exploit-strategy)).
-
-**Key insight:** In pwn you eventually need exact bytes (gadgets, offsets), so you
-*will* drop to assembly — but only after the decompiler has told you *which*
-function and *which* check to attack. Start every pwn target by decompiling the
-input handler; move to `disassemble_function` / ROPgadget once you know the target
-and need instruction-level precision.

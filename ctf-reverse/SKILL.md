@@ -62,25 +62,29 @@ which slice you read — never let an unread tail become a negative conclusion.
 
 | Observed condition | Read |
 |--------------------|------|
-| Need a static-analysis tool recipe: GDB, Ghidra, radare2, IDA, Binary Ninja, dogbolt.org; RISC-V with Capstone; WASM; APK; .NET; packed binary | [tools.md](tools.md) |
-| Scripting radare2 without an interactive shell: `wx` patching, `pdg`/`pdgj`, ESIL (`aei`/`aeim`/`aesu`), r2pipe `cmdj` JSON, xrefs with `aflj` | [radare2-r2pipe.md](radare2-r2pipe.md) |
-| An IDA Pro, Ghidra, or JADX MCP server is connected; Android `.so` to call across the JNI boundary | [tools-mcp.md](tools-mcp.md) |
-| Dynamic analysis: Frida hooking, angr symbolic execution, lldb, x64dbg | [tools-dynamic.md](tools-dynamic.md) |
-| Foreign-arch or anti-debug binary to emulate at OS level (Qiling); DSE (Triton); instruction-count side channel (Intel Pin); `LD_PRELOAD` time freeze or `memcmp` side channel | [tools-emulation.md](tools-emulation.md) |
-| Raw code, shellcode, firmware, or one function to emulate with Unicorn (hooks, ARM/MIPS/Thumb, mixed-mode, MMIO, trace inversion) | [unicorn-emulation.md](unicorn-emulation.md) |
-| VMProtect/Themida; two builds to diff (BinDiff, Diaphora); D-810, GOOMBA, Miasm; Manticore; Rizin/Cutter; RetDec; custom VM bytecode to lift to LLVM IR | [tools-advanced.md](tools-advanced.md) |
-| GDB Python scripting, watchpoints, `rr`, pwndbg/GEF; Ghidra scripting; patching with Binary Ninja API or LIEF; execute-only binary to dump | [tools-advanced-2.md](tools-advanced-2.md) |
-| Mixed boolean-arithmetic (MBA) expressions to simplify (msynth) | [mba-simplification.md](mba-simplification.md) |
-| Anti-debug on Linux (ptrace, /proc, timing, signals) or Windows (PEB, NtQueryInformationProcess, heap flags, TLS callbacks); anti-VM; Frida detection; self-hashing; opaque predicates, junk bytes | [anti-analysis.md](anti-analysis.md) |
-| SIGILL/SIGFPE handlers driving control flow; call-less function chaining; parent patching a child via `process_vm_writev`; execution trace to invert | [anti-analysis-ctf.md](anti-analysis-ctf.md) |
-| Custom VM, nanomites, self-modifying code, mixed-mode stager, LLVM obfuscation, S-box/keystream, SECCOMP/BPF, exception handlers, hex-encoded string comparison, signal-based exploration | [patterns.md](patterns.md) |
-| Multi-stage shellcode loader; timing side channel; multi-thread anti-debug with decoys; INT3 patch + coredump oracle; printf format string VM; recursive image format parser | [patterns-runtime.md](patterns-runtime.md) |
-| Hidden emulator opcodes, `LD_PRELOAD` key extraction, SPN, byte-at-a-time cipher, PE XOR bitmap, RC4+VM loader, GBA ROM, game theory, kernel module maze, multi-threaded VM, backdoored shared library, custom binfmt, hash-resolved imports, corrupted ELF section headers | [patterns-ctf.md](patterns-ctf.md) |
-| Multi-layer self-decrypting code, embedded ZIP+XOR, stack strings, prefix hash, integer validation needing CVP/LLL, decision tree obfuscation, GF(2^8) elimination, ROP chain as obfuscation | [patterns-ctf-2.md](patterns-ctf-2.md) |
-| Single-line Python circuit, sliding window popcount, keyboard LED ioctl, C++ destructor validation, MFC dialog, VM key-chain, Burrows-Wheeler, OpenType font ligatures, GLSL shader VM, batch crackmes, fork+pipe, TensorFlow DNN inversion | [patterns-ctf-3.md](patterns-ctf-3.md) |
-| Python bytecode (remapped opcodes, version-specific), Pyarmor, DOS stub, Unity IL2CPP, HarmonyOS HAP/ABC, Brainfuck/esolangs, UEFI, OPAL, FRACTRAN | [languages.md](languages.md) |
-| Roblox place file, Godot assets, Rust serde_json, Android JNI RegisterNatives or DEX runtime patching, Firebase Cloud Functions, Verilog, Ruby/Perl polyglot, Electron ASAR, Node.js npm package | [languages-platforms.md](languages-platforms.md) |
-| Go binary (GoReSym, embed.FS), Rust binary, Swift, Kotlin/JVM coroutines, Haskell GHC, C++ vtables/RTTI/STL | [languages-compiled.md](languages-compiled.md) |
-| macOS/iOS Mach-O; embedded/IoT firmware, RTOS; kernel drivers (Linux .ko, eBPF, Windows .sys); Unreal/Unity game, anti-cheat, Lua; CAN bus | [platforms.md](platforms.md) |
-| HD44780 LCD GPIO trace; RISC-V custom extensions or privileged modes; ARM64/AArch64 | [platforms-hardware.md](platforms-hardware.md) |
-| Target type known after triage and one-line notes are enough (binary types, anti-debug bypass, CTF case notes) | [field-notes.md](field-notes.md) |
+| radare2 r2pipe pitfalls; Ghidra `EmulatorHelper`; Unicorn mixed-mode switch; Python `.pyc` header by version; APK / .NET specifics; RISC-V with Capstone; decompiler outputs disagree (dogbolt.org); boolector SMT2 | [tools.md](tools.md) |
+| Scripting radare2 without an interactive shell: `wx` patching, `pdg`/`pdgj` (r2ghidra), ESIL (`aei`/`aeim`/`aesu`), r2pipe `cmdj` JSON traps, xrefs with `aflj` | [radare2-r2pipe.md](radare2-r2pipe.md) |
+| An IDA Pro MCP server is connected (pseudocode-first rule, tool parameters, pagination traps) | [tools-mcp.md](tools-mcp.md) |
+| A Ghidra MCP server is connected (headless server, no GUI) | [tools-mcp-ghidra.md](tools-mcp-ghidra.md) |
+| A JADX MCP server is connected (Android APK/DEX); Android `.so` to call across the JNI boundary by `dlopen` on the host | [tools-mcp-jadx.md](tools-mcp-jadx.md) |
+| Frida with radare2 (r2frida), slow recursive function to memoize; angr path explosion; register side channel in GDB; `libSegFault.so` register dump; dynamic XOR key at `strcmp` | [tools-dynamic.md](tools-dynamic.md) |
+| Qiling hooks for an anti-debug or foreign-arch binary; instruction-count side channel (Intel Pin); opcode-only trace; `LD_PRELOAD` `time()` freeze | [tools-emulation.md](tools-emulation.md) |
+| Unicorn: scaffold and hook pitfalls, ARM/MIPS/Thumb, 64 to 32 `retf` mixed mode, snapshot brute-force oracle, timeout tuning, self-modifying code, `UC_ERR` table | [unicorn-emulation.md](unicorn-emulation.md) |
+| Unicorn for firmware: MMIO peripherals (GPIO, timer, interrupt controller), timer interrupt injection, integrated firmware example | [unicorn-mmio-firmware.md](unicorn-mmio-firmware.md) |
+| Miasm, Triton, Manticore, or RetDec (`--select-ranges`) snippets; custom VM bytecode to lift to LLVM IR | [tools-advanced.md](tools-advanced.md) |
+| Patching with LIEF; GDB constraint extraction to an ILP solver; zero-flag monitoring per input position; execute-only binary to dump via `LD_PRELOAD`; PEDA bit-by-bit scraper | [tools-advanced-2.md](tools-advanced-2.md) |
+| Mixed boolean-arithmetic (MBA) expressions to simplify (msynth, Miasm) | [mba-simplification.md](mba-simplification.md) |
+| Windows anti-debug (PEB, `NtQueryInformationProcess` classes, heap flags, `ThreadHideFromDebugger`); direct-syscall anti-debug on Linux; anti-VM (CPUID, MAC, artifacts); Frida / Pin detection; check-to-bypass table | [anti-analysis.md](anti-analysis.md) |
+| SIGILL or SIGFPE handlers driving control flow; execution trace to invert; ConfuserEx-protected .NET | [anti-analysis-ctf.md](anti-analysis-ctf.md) |
+| Custom VM; x86-64 / x86 mixed-mode stager; xorshift / golden-ratio constants; x86-64 sign-extension and loop-boundary gotchas; signal-based exploration | [patterns.md](patterns.md) |
+| Multi-thread anti-debug with decoys and signal-handler MBA; INT3 patch + coredump oracle; signal handler chain; printf format string VM; recursive image format parser | [patterns-runtime.md](patterns-runtime.md) |
+| Hidden emulator opcodes, Spectre-RSB SPN, image XOR mask, convergence bitmap, PE XOR bitmap, RC4 gate + VM loader, GBA ROM VM hash, Sprague-Grundy game, multi-threaded VM, VM trace diffing | [patterns-ctf.md](patterns-ctf.md) |
+| Kernel module (ioctl maze, custom binfmt), hash-resolved imports / no import table, corrupted ELF section headers, backdoored shared library | [patterns-ctf-kernel-elf.md](patterns-ctf-kernel-elf.md) |
+| Multi-layer self-decrypting binary, embedded ZIP + XOR, stack strings from `.rodata`, prefix hash, integer validation needing CVP/LLL, decision tree obfuscation, GF(2^8) elimination, ROP chain as obfuscation | [patterns-ctf-2.md](patterns-ctf-2.md) |
+| Single-line Python circuit, sliding window popcount, keyboard LED ioctl, C++ destructor validation, MFC dialog handlers, VM key-chain, Burrows-Wheeler, font ligatures, GLSL shader VM, instruction counter as state, batch crackmes, ESP32/Xtensa, BPF filter, TensorFlow DNN | [patterns-ctf-3.md](patterns-ctf-3.md) |
+| Python bytecode with remapped opcodes or version-specific opcodes; Pyarmor 8/9; Unity IL2CPP; HarmonyOS HAP/ABC; Brainfuck/esolangs; coverage side channel; OPAL; FRACTRAN; GNU Make | [languages.md](languages.md) |
+| Roblox place file, Godot assets, Rust serde_json, Android (JNI RegisterNatives, DEX runtime patching, certificate pinning, smali patching), Firebase Cloud Functions, Verilog, Ruby/Perl polyglot, Electron ASAR, npm package, AS/400 SAVF, Intel SGX enclave, Glulx | [languages-platforms.md](languages-platforms.md) |
+| Go binary (`embed.FS`, GoReSym), Rust `Vec` layout, D language, C++ standard library layouts, Nuitka-compiled Python | [languages-compiled.md](languages-compiled.md) |
+| macOS/iOS (Swift runtime layout, code signing, dyld shared cache); RTOS firmware fingerprints; Unreal Engine `FString`; RISC-V under QEMU with GLIBC version patching; Moxie ISA; Unity APK patching, Il2CppDumper | [platforms.md](platforms.md) |
+| HD44780 LCD GPIO trace; AArch64 LDP-gadget ROP; MIPS64 OCTEON coprocessor 2; EFM32 MMIO; Game Boy ROM; KVM guest via ioctl; Coreboot ROM | [platforms-hardware.md](platforms-hardware.md) |
+| Target type known after triage and one-line notes are enough (binary types, VM analysis, CTF case notes) | [field-notes.md](field-notes.md) |

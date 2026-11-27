@@ -7,31 +7,18 @@ Detailed quick notes that support [`SKILL.md`](SKILL.md). Read this file after t
 - [Binary Types](#binary-types)
   - [Python .pyc](#python-pyc)
   - [WASM](#wasm)
-  - [Android APK](#android-apk)
   - [Flutter APK (Dart AOT)](#flutter-apk-dart-aot)
-  - [.NET](#net)
   - [Packed (UPX)](#packed-upx)
   - [Tauri Packed Desktop Apps](#tauri-packed-desktop-apps)
-- [Anti-Debugging Bypass](#anti-debugging-bypass)
 - [Specialized Patterns](#specialized-patterns)
   - [S-Box / Keystream Patterns](#s-box--keystream-patterns)
   - [Custom VM Analysis](#custom-vm-analysis)
-  - [Python Bytecode Reversing](#python-bytecode-reversing)
   - [Signal-Based Binary Exploration](#signal-based-binary-exploration)
-  - [Malware Anti-Analysis Bypass via Patching](#malware-anti-analysis-bypass-via-patching)
-  - [Expected Values Tables](#expected-values-tables)
   - [x86-64 Gotchas](#x86-64-gotchas)
-  - [Iterative Solver Pattern](#iterative-solver-pattern)
   - [Unicorn Emulation (Complex State)](#unicorn-emulation-complex-state)
-  - [Multi-Stage Shellcode Loaders](#multi-stage-shellcode-loaders)
-  - [Timing Side-Channel Attack](#timing-side-channel-attack)
   - [Godot Game Asset Extraction](#godot-game-asset-extraction)
   - [Roblox Place File Analysis](#roblox-place-file-analysis)
-  - [Unstripped Binary Information Leaks](#unstripped-binary-information-leaks)
-  - [Custom Mangle Function Reversing](#custom-mangle-function-reversing)
   - [Rust serde_json Schema Recovery](#rust-serde_json-schema-recovery)
-  - [Position-Based Transformation Reversing](#position-based-transformation-reversing)
-  - [Hex-Encoded String Comparison](#hex-encoded-string-comparison)
 - [CTF Case Notes](#ctf-case-notes)
   - [Embedded ZIP + XOR License Decryption](#embedded-zip--xor-license-decryption)
   - [Stack String Deobfuscation (.rodata XOR Blob)](#stack-string-deobfuscation-rodata-xor-blob)
@@ -58,22 +45,9 @@ Detailed quick notes that support [`SKILL.md`](SKILL.md). Read this file after t
   - [Brainfuck Side-Channel via Read Count Oracle](#brainfuck-side-channel-via-read-count-oracle)
   - [Brainfuck Comparison Idiom Detection](#brainfuck-comparison-idiom-detection)
   - [Backdoored Shared Library Detection](#backdoored-shared-library-detection)
-  - [Go Binary Reversing](#go-binary-reversing)
   - [Go Binary UUID Patching for C2 Enumeration](#go-binary-uuid-patching-for-c2-enumeration)
   - [D Language Binary Reversing](#d-language-binary-reversing)
-  - [Rust Binary Reversing](#rust-binary-reversing)
-  - [Frida Dynamic Instrumentation](#frida-dynamic-instrumentation)
   - [Frida Firebase Cloud Functions Bypass](#frida-firebase-cloud-functions-bypass)
-  - [angr Symbolic Execution](#angr-symbolic-execution)
-  - [Qiling Emulation](#qiling-emulation)
-  - [VMProtect / Themida Analysis](#vmprotect--themida-analysis)
-  - [Binary Diffing](#binary-diffing)
-  - [Advanced GDB (pwndbg, rr)](#advanced-gdb-pwndbg-rr)
-  - [macOS / iOS Reversing](#macos--ios-reversing)
-  - [Embedded / IoT Firmware RE](#embedded--iot-firmware-re)
-  - [Kernel Driver Reversing](#kernel-driver-reversing)
-  - [Game Engine Reversing](#game-engine-reversing)
-  - [Swift / Kotlin Binary Reversing](#swift--kotlin-binary-reversing)
   - [INT3 Patch + Coredump Brute-Force Oracle](#int3-patch--coredump-brute-force-oracle)
   - [Signal Handler Chain + LD_PRELOAD Oracle](#signal-handler-chain--ld_preload-oracle)
   - [Font Ligature Exploitation](#font-ligature-exploitation)
@@ -92,7 +66,7 @@ Detailed quick notes that support [`SKILL.md`](SKILL.md). Read this file after t
 ## Binary Types
 
 ### Python .pyc
-Disassemble with `marshal.load()` + `dis.dis()`. Header: 8 bytes (2.x), 12 (3.0-3.6), 16 (3.7+). See [languages.md](languages.md#python-bytecode-reversing-disdis-output).
+Disassemble with `marshal.load()` + `dis.dis()`. Header: 8 bytes (2.x), 12 (3.0-3.6), 16 (3.7+).
 
 ### WASM
 ```bash
@@ -107,40 +81,15 @@ wat2wasm main.wat -o patched.wasm # Text → binary
 
 **WASM game patching (Tac Tic Toe, Pragyan 2026):** If proof generation is independent of move quality, patch minimax (flip `i64.lt_s` → `i64.gt_s`, change bestScore sign) to make AI play badly while proofs remain valid. Invoke `/ctf-misc` for full game patching patterns (games-and-vms).
 
-### Android APK
-`apktool d app.apk -o decoded/` for resources; `jadx app.apk` for Java decompilation. Check `decoded/res/values/strings.xml` for flags. See [tools.md](tools.md#android-apk).
-
 ### Flutter APK (Dart AOT)
 If `lib/arm64-v8a/libapp.so` + `libflutter.so` present, use [Blutter](https://github.com/worawit/blutter): `python3 blutter.py path/to/app/lib/arm64-v8a out_dir`. Outputs reconstructed Dart symbols + Frida script. See [tools.md](tools.md#flutter-apk-blutter).
 
-### .NET
-- dnSpy - debugging + decompilation
-- ILSpy - decompiler
-
 ### Packed (UPX)
-```bash
-upx -d packed -o unpacked
-```
+
 If unpacking fails, inspect UPX metadata first: verify UPX section names, header fields, and version markers are intact. If metadata looks tampered or uncertain, review UPX source on GitHub to identify likely modification points.
 
 ### Tauri Packed Desktop Apps
 Tauri embeds Brotli-compressed frontend assets in the executable. Find `index.html` xrefs to locate asset index table, dump blobs, Brotli decompress. Reference: `tauri-codegen/src/embedded_assets.rs`.
-
-## Anti-Debugging Bypass
-
-Common checks:
-- `IsDebuggerPresent()` / PEB.BeingDebugged / NtQueryInformationProcess (Windows)
-- `ptrace(PTRACE_TRACEME)` / `/proc/self/status` TracerPid (Linux)
-- TLS callbacks (run before main — check PE TLS Directory)
-- Timing checks (`rdtsc`, `clock_gettime`, `GetTickCount`)
-- Hardware breakpoint detection (DR0-DR3 via GetThreadContext)
-- INT3 scanning / code self-hashing (CRC over .text section)
-- Signal-based: SIGTRAP handler, SIGALRM timeout, SIGSEGV for real logic
-- Frida/DBI detection: `/proc/self/maps` scan, port 27042, inline hook checks
-
-Bypass: Set breakpoint at check, modify register to bypass conditional. pwntools patch: `elf.asm(elf.symbols.ptrace, 'ret')` to replace function with immediate return. See [patterns.md](patterns.md#pwntools-binary-patching-crypto-cat).
-
-For comprehensive anti-analysis techniques and bypasses (30+ methods with code), see [anti-analysis.md](anti-analysis.md).
 
 ## Specialized Patterns
 
@@ -150,42 +99,17 @@ For comprehensive anti-analysis techniques and bypasses (30+ methods with code),
 **Magic constants:** `0x2545f4914f6cdd1d`, `0x9e3779b97f4a7c15`
 
 ### Custom VM Analysis
-1. Identify structure: registers, memory, IP
-2. Reverse `executeIns` for opcode meanings
-3. Write disassembler mapping opcodes to mnemonics
-4. Often easier to bruteforce than fully reverse
-5. Look for the bytecode file loaded via command-line arg
-
-See [patterns.md](patterns.md#custom-vm-reversing) for VM workflow, opcode tables, and state machine BFS.
 
 **Sequential key-chain brute-force:** When a VM validates input in small blocks (e.g., 3 bytes = 2^24 candidates) with each block's output key feeding the next, brute-force each block sequentially with OpenMP parallelization. Compile solver with `gcc -O3 -march=native -fopenmp`. See [patterns-ctf-3.md](patterns-ctf-3.md#vm-sequential-key-chain-brute-force-midnight-flag-2026).
-
-### Python Bytecode Reversing
-XOR flag checkers with interleaved even/odd tables are common. See [languages.md](languages.md#python-bytecode-reversing-disdis-output) for bytecode analysis tips and reversing patterns.
 
 ### Signal-Based Binary Exploration
 Binary uses UNIX signals as binary tree navigation; hook `sigaction` via `LD_PRELOAD`, DFS by sending signals. See [patterns.md](patterns.md#signal-based-binary-exploration).
 
-### Malware Anti-Analysis Bypass via Patching
-Flip `JNZ`/`JZ` (0x75/0x74), change sleep values, patch environment checks in Ghidra (`Ctrl+Shift+G`). See [patterns-runtime.md](patterns-runtime.md#malware-anti-analysis-bypass-via-patching).
-
-### Expected Values Tables
-Locate with `objdump -s -j .rodata binary | less` — look near comparison instructions, size matches flag length.
-
 ### x86-64 Gotchas
 Sign extension and 32-bit truncation pitfalls. See [patterns.md](patterns.md#x86-64-gotchas) for details and code examples.
 
-### Iterative Solver Pattern
-Try each byte (0-255) per position, match against expected output. **Uniform transform shortcut:** if one input byte only changes one output byte, build 0..255 mapping then invert. See [patterns.md](patterns.md) for full implementation.
-
 ### Unicorn Emulation (Complex State)
 `from unicorn import *` -- map segments, set up stack, hook to trace. **Mixed-mode pitfall:** 64-bit stub jumping to 32-bit via `retf` requires switching to UC_MODE_32 and copying GPRs + EFLAGS + XMM regs. See [tools.md](tools.md#unicorn-emulation).
-
-### Multi-Stage Shellcode Loaders
-Nested shellcode with XOR decode loops; break at `call rax`, bypass ptrace with `set $rax=0`, extract flag from `mov` instructions. See [patterns-runtime.md](patterns-runtime.md#multi-stage-shellcode-loaders).
-
-### Timing Side-Channel Attack
-Validation time varies per correct character; measure elapsed time per candidate to recover flag byte-by-byte. See [patterns-runtime.md](patterns-runtime.md#timing-side-channel-attack).
 
 ### Godot Game Asset Extraction
 Use KeyDot to extract encryption key from executable, then gdsdecomp to extract .pck package. See [languages-platforms.md](languages-platforms.md#godot-game-asset-extraction).
@@ -193,20 +117,8 @@ Use KeyDot to extract encryption key from executable, then gdsdecomp to extract 
 ### Roblox Place File Analysis
 Query Asset Delivery API for version history; parse `.rbxlbin` chunks (INST/PROP/PRNT) to diff script sources across versions. See [languages-platforms.md](languages-platforms.md#roblox-place-file-analysis).
 
-### Unstripped Binary Information Leaks
-**Pattern:** Debug info and file paths leak author identity. Quick checks: `strings binary | grep "/home/"` (home dirs), `file binary` (stripped?), `readelf -S binary | grep debug` (debug sections).
-
-### Custom Mangle Function Reversing
-Binary mangles input 2 bytes at a time with running state; extract target from `.rodata`, write inverse function. See [patterns.md](patterns.md#custom-mangle-function-reversing).
-
 ### Rust serde_json Schema Recovery
 Disassemble serde `Visitor` implementations to recover expected JSON schema; field names in order reveal flag. See [languages-platforms.md](languages-platforms.md#rust-serde_json-schema-recovery).
-
-### Position-Based Transformation Reversing
-Binary adds/subtracts position index; reverse by undoing per-index offset. See [patterns.md](patterns.md#position-based-transformation-reversing).
-
-### Hex-Encoded String Comparison
-Input converted to hex, compared against constant. Decode with `xxd -r -p`. See [patterns.md](patterns.md#hex-encoded-string-comparison).
 
 ## CTF Case Notes
 
@@ -229,7 +141,7 @@ Statically linked, stripped RISC-V ELF. Use Capstone with `CS_MODE_RISCVC | CS_M
 Game binary plays bounded Nim with PRNG for losing-position moves. Identify game framework (Grundy values = pile % (k+1), XOR determines position), track PRNG state evolution through user input feedback. See [patterns-ctf.md](patterns-ctf.md#sprague-grundy-game-theory-binary-dicectf-2026).
 
 ### Kernel Module Maze Solving
-Rust kernel module implements maze via device ioctls. Enumerate commands dynamically, build DFS solver with decoy avoidance, deploy as minimal static binary (raw syscalls, no libc). See [patterns-ctf.md](patterns-ctf.md#kernel-module-maze-solving-dicectf-2026).
+Rust kernel module implements maze via device ioctls. Enumerate commands dynamically, build DFS solver with decoy avoidance, deploy as minimal static binary (raw syscalls, no libc). See [patterns-ctf.md](patterns-ctf-kernel-elf.md#kernel-module-maze-solving-dicectf-2026).
 
 ### Multi-Threaded VM with Channels
 Custom VM with 16+ threads communicating via futex channels. Trace data flow across thread boundaries, extract constants from GDB, watch for inverted validity logic, solve via BFS state space search. See [patterns-ctf.md](patterns-ctf.md#multi-threaded-vm-with-channel-synchronization-dicectf-2026).
@@ -265,13 +177,13 @@ N-layer binary where each layer decrypts the next using user-provided key bytes 
 **Pattern:** Verilog HDL source for state machines with hidden conditions gated on shift register history. Analyze `always @(posedge clk)` blocks and `case` statements to find correct input sequences. See [languages-platforms.md](languages-platforms.md#veriloghardware-reverse-engineering-srdnlenctf-2026).
 
 ### Custom binfmt Kernel Module with RC4 Flat Binaries
-**Pattern:** Kernel module registers binfmt handler for encrypted flat binaries. Reverse the `.ko` to find RC4 key (in `movabs` immediates), decrypt the flat binary, import at the fixed virtual address from the module's `vm_mmap` call. See [patterns-ctf.md](patterns-ctf.md#custom-binfmt-kernel-module-with-rc4-flat-binaries-bsidessf-2026).
+**Pattern:** Kernel module registers binfmt handler for encrypted flat binaries. Reverse the `.ko` to find RC4 key (in `movabs` immediates), decrypt the flat binary, import at the fixed virtual address from the module's `vm_mmap` call. See [patterns-ctf.md](patterns-ctf-kernel-elf.md#custom-binfmt-kernel-module-with-rc4-flat-binaries-bsidessf-2026).
 
 ### Hash-Resolved Imports / No-Import Ransomware
-**Pattern:** Binary with zero visible imports resolves APIs via symbol name hashing at runtime. Skip the hash reversing — hook OpenSSL functions via `LD_PRELOAD` in Docker to capture AES keys directly. See [patterns-ctf.md](patterns-ctf.md#hash-resolved-imports--no-import-ransomware-bsidessf-2026).
+**Pattern:** Binary with zero visible imports resolves APIs via symbol name hashing at runtime. Skip the hash reversing — hook OpenSSL functions via `LD_PRELOAD` in Docker to capture AES keys directly. See [patterns-ctf.md](patterns-ctf-kernel-elf.md#hash-resolved-imports--no-import-ransomware-bsidessf-2026).
 
 ### ELF Section Header Corruption for Anti-Analysis
-**Pattern:** Corrupted section headers crash analysis tools but program headers are intact so binary runs normally. Patch `e_shoff` to zero or use `readelf -l` (program headers only). Flag hidden after corrupted sections with magic marker + XOR. See [patterns-ctf.md](patterns-ctf.md#elf-section-header-corruption-for-anti-analysis-bsidessf-2026).
+**Pattern:** Corrupted section headers crash analysis tools but program headers are intact so binary runs normally. Patch `e_shoff` to zero or use `readelf -l` (program headers only). Flag hidden after corrupted sections with magic marker + XOR. See [patterns-ctf.md](patterns-ctf-kernel-elf.md#elf-section-header-corruption-for-anti-analysis-bsidessf-2026).
 
 ### Brainfuck Character-by-Character Static Analysis
 **Pattern:** BF programs validating input have `,` (read char) followed by `+` operations whose count = expected ASCII value. Extract increment counts per input position to recover expected input without execution. See [languages.md](languages.md#brainfuck-character-by-character-static-analysis-bsidessf-2026).
@@ -283,10 +195,7 @@ N-layer binary where each layer decrypts the next using user-provided key bytes 
 **Pattern:** Compiled BF uses fixed idioms for equality checks (`<[-<->] +<[>-<[-]]>[-<+>]`). Instrument interpreter to detect patterns and extract comparison operands (expected flag bytes). See [languages.md](languages.md#brainfuck-comparison-idiom-detection-bsidessf-2026).
 
 ### Backdoored Shared Library Detection
-Binary works in GDB but fails when run normally (suid)? Check `ldd` for non-standard libc paths, then `strings | diff` the suspicious vs. system library to find injected code/passwords. See [patterns-ctf.md](patterns-ctf.md#backdoored-shared-library-detection-via-string-diffing-hacklu-ctf-2012).
-
-### Go Binary Reversing
-Large static binary with `go.buildid`? Use GoReSym to recover function names (works even on stripped binaries). Go strings are `{ptr, len}` pairs — not null-terminated. Look for `main.main`, `runtime.gopanic`, channel ops (`runtime.chansend1`/`chanrecv1`). Use Ghidra golang-loader plugin for best results. See [languages-compiled.md](languages-compiled.md#go-binary-reversing).
+Binary works in GDB but fails when run normally (suid)? Check `ldd` for non-standard libc paths, then `strings | diff` the suspicious vs. system library to find injected code/passwords. See [patterns-ctf.md](patterns-ctf-kernel-elf.md#backdoored-shared-library-detection-via-string-diffing-hacklu-ctf-2012).
 
 ### Go Binary UUID Patching for C2 Enumeration
 **Pattern:** Go C2 client with UUID from `-ldflags -X`. Binary-patch UUID bytes (same length), register with C2, enumerate clients/files via API. See [languages-compiled.md](languages-compiled.md#go-binary-uuid-patching-for-c2-client-enumeration-bsidessf-2026).
@@ -294,44 +203,8 @@ Large static binary with `go.buildid`? Use GoReSym to recover function names (wo
 ### D Language Binary Reversing
 D language binaries have unique symbol mangling (not C++ style). Template-heavy, many function variants. Look for `_D` prefix in symbols. See [languages-compiled.md](languages-compiled.md#d-language-binary-reversing-csaw-ctf-2016).
 
-### Rust Binary Reversing
-Binary with `core::panicking` strings and `_ZN` mangled symbols? Use `rustfilt` for demangling. Panic messages contain source paths and line numbers — `strings binary | grep "panicked"` is the fastest approach. Option/Result enums use discriminant byte (0=None/Err, 1=Some/Ok). See [languages-compiled.md](languages-compiled.md#rust-binary-reversing).
-
-### Frida Dynamic Instrumentation
-Hook runtime functions without modifying binary. `frida -f ./binary -l hook.js` to spawn with instrumentation. Hook `strcmp`/`memcmp` to capture expected values, bypass anti-debug by replacing `ptrace` return value, scan memory for flag patterns, replace validation functions. See [tools-dynamic.md](tools-dynamic.md#frida-dynamic-instrumentation).
-
 ### Frida Firebase Cloud Functions Bypass
 **Pattern:** Android app validates via Firebase Cloud Functions. Post-login Frida hook constructs valid payload (UID + value + timestamp) and calls Cloud Function directly, bypassing QR/payment validation. See [languages-platforms.md](languages-platforms.md#frida-firebase-cloud-functions-bypass-bsidessf-2026).
-
-### angr Symbolic Execution
-Automatic path exploration to find inputs satisfying constraints. Load binary with `angr.Project`, set find/avoid addresses, call `simgr.explore()`. Constrain input to printable ASCII and known prefix for faster solving. Hook expensive functions (crypto, I/O) to prevent path explosion. See [tools-dynamic.md](tools-dynamic.md#angr-symbolic-execution).
-
-### Qiling Emulation
-Cross-platform binary emulation with OS-level support (syscalls, filesystem). Emulate Linux/Windows/ARM/MIPS binaries on any host. No debugger artifacts — bypasses all anti-debug by default. Hook syscalls and addresses with Python API. See [tools-emulation.md](tools-emulation.md#qiling-framework-cross-platform-emulation).
-
-### VMProtect / Themida Analysis
-VMProtect virtualizes code into custom bytecode. Identify VM entry (pushad-like), find handler table (large indirect jump), trace handlers dynamically. For CTF, focus on tracing operations on input rather than full devirtualization. Themida: dump at OEP with ScyllaHide + Scylla. See [tools-advanced.md](tools-advanced.md#vmprotect-analysis).
-
-### Binary Diffing
-BinDiff and Diaphora compare two binaries to highlight changes. Essential when challenge provides patched/original versions. Export from IDA/Ghidra, diff to find vulnerability or hidden functionality. See [tools-advanced.md](tools-advanced.md#binary-diffing).
-
-### Advanced GDB (pwndbg, rr)
-pwndbg: `context`, `vmmap`, `search -s "flag{"`, `telescope $rsp`. GEF alternative. Reverse debugging with `rr record`/`rr replay` — step backward through execution. Python scripting for brute-force and automated tracing. See [tools-advanced-2.md](tools-advanced-2.md#advanced-gdb-techniques).
-
-### macOS / iOS Reversing
-Mach-O binaries: `otool -l` for load commands, `class-dump` for Objective-C headers. Swift: `swift demangle` for symbols. iOS apps: decrypt FairPlay DRM with frida-ios-dump, bypass jailbreak detection with Frida hooks. Re-sign patched binaries with `codesign -f -s -`. See [platforms.md](platforms.md#macos--ios-reversing).
-
-### Embedded / IoT Firmware RE
-`binwalk -Me firmware.bin` for recursive extraction. Hardware: UART/JTAG/SPI flash for firmware dumps. Filesystems: SquashFS (`unsquashfs`), JFFS2, UBI. Emulate with QEMU: `qemu-arm -L /usr/arm-linux-gnueabihf/ ./binary`. See [platforms.md](platforms.md#embedded--iot-firmware-re).
-
-### Kernel Driver Reversing
-Linux `.ko`: find ioctl handler via `file_operations` struct, trace `copy_from_user`/`copy_to_user`. Debug with QEMU+GDB (`-s -S`). eBPF: `bpftool prog dump xlated`. Windows `.sys`: find `DriverEntry` → `IoCreateDevice` → IRP handlers. See [platforms.md](platforms.md#kernel-driver-reversing).
-
-### Game Engine Reversing
-Unreal: extract .pak with UnrealPakTool, reverse Blueprint bytecode with FModel. Unity Mono: decompile Assembly-CSharp.dll with dnSpy. Anti-cheat (EAC, BattlEye, VAC): identify system, bypass specific check. Lua games: `luadec`/`unluac` for bytecode. See [platforms.md](platforms.md#game-engine-reversing).
-
-### Swift / Kotlin Binary Reversing
-Swift: `swift demangle` symbols, protocol witness tables for dispatch, `__swift5_*` sections. Kotlin/JVM: coroutines compile to state machines in `invokeSuspend`, `jadx` with Kotlin mode for best decompilation. Kotlin/Native: LLVM backend, looks like C++ in disassembly. See [languages-compiled.md](languages-compiled.md#swift-binary-reversing).
 
 ### INT3 Patch + Coredump Brute-Force Oracle
 Patch `0xCC` (INT3) after transform output, enable core dumps, brute-force each input character by extracting computed state from coredump via `strings`. Avoids full reverse of transformation. See [patterns-runtime.md](patterns-runtime.md#int3-patch--coredump-brute-force-oracle-pwn2win-2016).

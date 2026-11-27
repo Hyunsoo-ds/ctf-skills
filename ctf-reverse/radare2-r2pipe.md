@@ -77,38 +77,6 @@ cp -r usr/lib/radare2/6.2.2/r2ghidra_sleigh/ ~/.local/share/radare2/plugins/
 r2 -q -A -c 'pdg @ sym.check' FILE 2>/dev/null
 ```
 
-prints the pseudocode. `pdg @ sym.check`, verbatim:
-
-```c
-bool sym.check(int64_t arg1)
-
-{
-    int64_t var_18h;
-    uint32_t var_8h;
-    int32_t var_4h;
-
-    var_8h = 0;
-    for (var_4h = 0; *(arg1 + var_4h) != '\0'; var_4h = var_4h + 1) {
-        var_8h = var_8h + (*(arg1 + var_4h) ^ 0x5a);
-    }
-    return var_8h == 0x4d2;
-}
-```
-
-`pdg @ main` on the same binary:
-
-```c
-void main(int argc,char **argv)
-
-{
-    char **var_10h;
-    int32_t var_4h;
-
-    sym.check(argv[1]);
-    return;
-}
-```
-
 `pdgj @ sym.check` returns JSON with the decompiler text under the `code` key:
 
 ```json
@@ -120,34 +88,6 @@ void main(int argc,char **argv)
 ## Emulating a single function with ESIL
 
 ESIL emulates one function in-process with no debugger and no unicorn — enough to run a self-contained transform loop and read the result out of a scratch buffer. It is the fastest route for small decrypt/check routines that touch only their arguments and static data. Build the target with `cc -O0 -o dec dec.c`. After `aaa`: `sym.decrypt = 0x1119`, `ret` at `0x1163`, `obj.enc = 0x2020` (.rodata), `obj.plain = 0x4040` (.bss). The plaintext is `ESIL emulation recovered the plaintext!!`.
-
-```c
-#include <stddef.h>
-#include <stdint.h>
-
-/* ciphertext: each byte is the plaintext char below ^ 0x5a */
-static const uint8_t enc[40] = {
-    0x1f, 0x09, 0x13, 0x16, 0x7a, 0x3f, 0x37, 0x2f, 0x36, 0x3b, 0x2e, 0x33,
-    0x35, 0x34, 0x7a, 0x28, 0x3f, 0x39, 0x35, 0x2c, 0x3f, 0x28, 0x3f, 0x3e,
-    0x7a, 0x2e, 0x32, 0x3f, 0x7a, 0x2a, 0x36, 0x3b, 0x33, 0x34, 0x2e, 0x3f,
-    0x22, 0x2e, 0x7b, 0x7b,
-};
-
-uint8_t plain[40];
-
-/* dst = src ^ 0x5a, n bytes   (SysV x86-64: rdi, rsi, rdx) */
-void decrypt(uint8_t *dst, const uint8_t *src, size_t n)
-{
-    for (size_t i = 0; i < n; i++)
-        dst[i] = src[i] ^ 0x5a;
-}
-
-int main(void)
-{
-    decrypt(plain, enc, sizeof enc);
-    return 0;
-}
-```
 
 The verified session, run verbatim, recovered the plaintext with no unicorn and no debugger:
 
