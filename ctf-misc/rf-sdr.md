@@ -7,34 +7,6 @@ Techniques for Software-Defined Radio (SDR) signal processing using In-phase/Qua
 - **cs16** (complex signed 16-bit): `np.fromfile(path, dtype=np.int16).reshape(-1,2)`, then `I + jQ`
 - **cu8** (complex unsigned 8-bit): RTL-SDR raw format
 
-## Analysis Pipeline
-```python
-import numpy as np
-from scipy import signal
-
-# 1. Load IQ data
-iq = np.fromfile('signal.cf32', dtype=np.complex64)
-
-# 2. Spectrum analysis - find occupied bands
-fft_data = np.fft.fftshift(np.fft.fft(iq[:4096]))
-freqs = np.fft.fftshift(np.fft.fftfreq(4096))
-power_db = 20*np.log10(np.abs(fft_data)+1e-10)
-
-# 3. Identify symbol rate via cyclostationary analysis
-x2 = np.abs(iq_filtered)**2  # squared magnitude
-fft_x2 = np.abs(np.fft.fft(x2, n=65536))
-# Peak in fft_x2 = symbol rate (samples_per_symbol = 1/peak_freq)
-
-# 4. Frequency shift to baseband
-center_freq = 0.14  # normalized frequency of band center
-t = np.arange(len(iq))
-baseband = iq * np.exp(-2j * np.pi * center_freq * t)
-
-# 5. Low-pass filter to isolate band
-lpf = signal.firwin(101, bandwidth/2, fs=1.0)
-filtered = signal.lfilter(lpf, 1.0, baseband)
-```
-
 ## QAM-16 Demodulation with Carrier + Timing Recovery
 QAM-16 (Quadrature Amplitude Modulation) — the key challenge is carrier frequency offset causing constellation rotation (circles instead of points).
 

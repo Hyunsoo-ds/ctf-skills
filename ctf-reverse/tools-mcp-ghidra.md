@@ -216,7 +216,7 @@ misconfigured analyzer, and it will hide the flag from you.
 for bulk decompilation (import + full analysis of a small PE took ~13s), or to
 `objdump -d` / `radare2` for a single function — both beat waiting on a GUI.
 
-**No Burp conflict here.** [ctf-web](../ctf-web/tools-mcp.md) puts the Burp proxy
+**No Burp conflict here.** [ctf-web](../ctf-web/tools-mcp-burp.md) puts the Burp proxy
 on 8080; this server uses 8089, so a web and a reversing challenge can run in the
 same session. Change the GUI plugin's port under *CodeBrowser > Edit > Tool
 Options > GhidraMCP HTTP Server* and set `GHIDRA_MCP_URL` to match if you ever do

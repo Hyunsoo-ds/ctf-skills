@@ -37,7 +37,7 @@ When a challenge requires brute-forcing a login form, follow these rules EXACTLY
 
 2. **Password file MUST be an existing Kali wordlist.** The default is `/usr/share/wordlists/metasploit/burnett_top_1024.txt`. Do NOT create your own password file — no `cat > passwords.txt`, no hardcoded password lists in code, no reading from a local `Top1000.txt`. Your script must read lines from the Kali wordlist file directly.
 
-For complex scenarios (CSRF tokens, frontend encryption, JSON APIs, Basic Auth, threading), see the reference scripts in [auth-and-access.md](auth-and-access.md) — but those scripts must still follow the two rules above.
+For complex scenarios (CSRF tokens, frontend encryption, JSON APIs, Basic Auth, threading), see the reference scripts in [login-bruteforce.md](login-bruteforce.md) and [login-bruteforce-modes.md](login-bruteforce-modes.md) — but those scripts must still follow the two rules above.
 
 ## First Questions to Answer
 
@@ -58,31 +58,34 @@ For complex scenarios (CSRF tokens, frontend encryption, JSON APIs, Basic Auth, 
 
 | Observed condition | Read |
 |--------------------|------|
-| SQL errors, odd filtering, or state-dependent DB behavior; login form to bypass; second-order or truncation behavior; WAF in front of SQL | [sql-injection.md](sql-injection.md) |
-| PHP loose comparison or `hash_hmac` with attacker-typed input; `php://filter` LFI; Python `str.format` on user input | [server-side.md](server-side.md) |
-| Template syntax reflected or evaluated (Jinja2, Twig, ERB, Mako, EJS, Vue.js, Smarty) | [server-side.md](server-side.md) |
+| SQL injection behind a filter or WAF (keyword stripping, PCRE backtrack limit, XML entity encoding, Shift-JIS, full-width `$`); MySQL column truncation, `processlist`, session variables, `PROCEDURE ANALYSE()`; SQLite timing; injection through EXIF, QR code, Host or X-Forwarded-For; LDAP filter | [sql-injection.md](sql-injection.md) |
+| PHP loose comparison (magic hashes), `hash_hmac` with array input, `(int)` cast, `strpos` blacklist, `log()`/INF; `php://filter` chains; Python `str.format` on user input | [server-side.md](server-side.md) |
+| Template syntax reflected or evaluated (Jinja2, Twig, ERB, Mako, EJS, Vue.js, Smarty) with filters in the way | [server-side.md](server-side.md) |
 | Server fetches a URL you control (Host header, DNS rebinding, curl redirect, unescaped-dot regex) | [server-side.md](server-side.md) |
-| XML input or DOCX upload (XXE, OOB); XML built from X-Forwarded-For; GraphQL endpoint; input reaching a shell command (newline, blocklist, sendmail CGI, git CLI) | [server-side-2.md](server-side-2.md) |
-| PHP variable variables, `uniqid` filenames, sequential regex replacement filters | [server-side-2.md](server-side-2.md) |
-| Upload or input that can become code execution; LaTeX input; header and API abuses | [server-side-exec.md](server-side-exec.md) |
-| Upload filters on extension, content, or filename (polyglot uploads, wrapper abuse, filename injection, BMP pixel webshell); path parser tricks | [server-side-exec-2.md](server-side-exec-2.md) |
-| Serialized Java/Python/PHP objects from the client (ysoserial, pickle, `unserialize`, SoapClient); check-then-use race | [server-side-deser.md](server-side-deser.md) |
-| SSRF needing more than a plain fetch; path traversal; archive extraction; Nginx alias; framework or app-server parser quirks | [server-side-advanced.md](server-side-advanced.md) |
-| Reachable Docker API; Castor/XML; Apache expressions; proxy vs app parser discrepancy; Windows paths; app connects to a MySQL server you control | [server-side-advanced-2.md](server-side-advanced-2.md) |
-| WAV upload; `path.startswith` URL check; Xalan XSLT `math:random()`; SoapClient `_user_agent`; `gopher:///`; outbound URL you specify | [server-side-advanced-3.md](server-side-advanced-3.md) |
-| WeasyPrint or CairoSVG rendering your input; MongoDB `$where`/regex; Pongo2 (Go templates); ZIP upload to PHP; `basename()`; wget CRLF; Gopher to MySQL; React Server Components; AMQP/TLS; Bazaar repo | [server-side-advanced-4.md](server-side-advanced-4.md) |
-| XSS, CSRF, cache poisoning, admin bot that visits URLs, request smuggling, paywall | [client-side.md](client-side.md) |
-| CSP in the way; Unicode normalization; XSSI; CSS-only exfiltration; postMessage with null origin | [client-side-advanced.md](client-side-advanced.md) |
-| Hidden endpoints or admin routes, IDOR, redirect chains, subdomain takeover, AI chatbot guarding a secret; login brute-force reference scripts | [auth-and-access.md](auth-and-access.md) |
+| XML input (XXE, OOB DTD); XML built from X-Forwarded-For; GraphQL endpoint; input reaching a shell command behind a blocklist; PHP variable variables, `uniqid` filenames | [server-side-2.md](server-side-2.md) |
+| Code injection in Ruby, server-side JS `eval` with a blocklist, PHP (`preg_replace /e`, `assert()`, backticks under a length limit, `extract()`), Prolog, LaTeX, XPath, Thymeleaf SpEL, Python f-string; ReDoS as an oracle; upload to RCE | [server-side-exec.md](server-side-exec.md) |
+| Space-free command injection; PHP `disable_functions` (OPcache, LD_PRELOAD); upload blacklist (`.phar`, double extension, PNG/PHP polyglot, wget filename); Common Lisp reader; Redis Lua; Jinja2 with blanked builtins; `date -f` file read; mod_rewrite PATH_INFO; SQLi keyword fragmentation, ORDER BY CASE, DNS records | [server-side-exec-2.md](server-side-exec-2.md) |
+| Serialized objects from the client: pickle with STOP opcode stripping, Werkzeug SecureCookie, .NET `TypeNameHandling`, PHP length manipulation, Java TiedMapEntry + LazyMap | [server-side-deser.md](server-side-deser.md) |
+| Path traversal behind a filter (Unicode homoglyph, URL-encoded slash, `/dev/fd`); Ruby `Regexp.escape`; Go rune/byte length; Flask/Werkzeug debug PIN; XXE with external DTD; ExifTool on uploads | [server-side-advanced.md](server-side-advanced.md) |
+| Reachable Docker API; Castor XML; Apache ErrorDocument expressions; HQL; Windows 8.3 short names; `zip://` wrapper; `parse_url` vs curl; LaTeX `mpost`; ElasticSearch Groovy | [server-side-advanced-2.md](server-side-advanced-2.md) |
+| WAV upload; `path.startswith` URL check; Xalan XSLT `math:random()`; SoapClient `_user_agent`; `gopher:///` | [server-side-advanced-3.md](server-side-advanced-3.md) |
+| WeasyPrint or CairoSVG rendering your input; MongoDB `$where`/regex; Pongo2 (Go templates); `basename()`; wget CRLF; Gopher to MySQL; React Server Components; AMQP/TLS; Bazaar repo | [server-side-advanced-4.md](server-side-advanced-4.md) |
+| Client-side: `String.replace` quirks, client-side path traversal, cache poisoning, DOM clobbering, Shadow DOM, request smuggling via cache proxy, JPEG+HTML polyglot, AngularJS 1.x sandbox, admin bot with `javascript:` URLs, XS-Leak timing | [client-side.md](client-side.md) |
+| CSP in the way (cloud function domain, `base` tag, link prefetch, MIME type, Hyperscript CDN); Unicode case folding or URL normalization; CSS font / `unicode-range` exfiltration; XSSI via JSONP; postMessage timing oracle; shared parent-domain cookies; CloudFlare cache | [client-side-advanced.md](client-side-advanced.md) |
+| NoSQL login; cookie seeding or always-true hash check; TOTP from `srand(time())`; `/proc/self/mem` via Range requests; HAProxy ACL or Express `%2F` route bypass; unauthenticated WIP endpoints; LLM chatbot guarding a secret; mod_status | [auth-and-access.md](auth-and-access.md) |
+| Login form to brute-force: wordlist locations, pre-flight recon, standard form POST script, CSRF token handling, JSON body | [login-bruteforce.md](login-bruteforce.md) |
+| Brute-force against HTTP Basic Auth or a frontend-encrypted password field | [login-bruteforce-modes.md](login-bruteforce-modes.md) |
 | `std::unordered_set` session check; `nodeprep.prepare` usernames; SRP login accepting A=0/A=N; ArangoDB AQL | [auth-and-access-2.md](auth-and-access-2.md) |
-| JWT/JWE token (weak secret, header injection, key confusion, replay) | [auth-jwt.md](auth-jwt.md) |
-| OAuth/OIDC flow, SAML SSO, CORS headers, CI/CD variables, identity provider API, login page you can modify | [auth-infra.md](auth-infra.md) |
-| Node.js app merging user JSON into objects (prototype pollution); `vm` sandbox; Pug | [node-and-prototype.md](node-and-prototype.md) |
-| Smart contract frontend or blockchain-integrated app (Solidity, proxies, delegatecall, Groth16) | [web3.md](web3.md) |
+| JWT/JWE token: `kid` path traversal, weak secret (`hashcat -m 16500`), replay, JWE forgery with an exposed public key; AES cookie with length field and CRC32 | [auth-jwt.md](auth-jwt.md) |
+| Identity provider API, SAML SSO automation, Apache Guacamole, TeamCity REST API, login page you can modify; lenient Base64 in a signature check; hash length extension | [auth-infra.md](auth-infra.md) |
+| Node.js app merging user JSON into objects (flatnest, lodash, library settings gadgets); `vm` sandbox; Pug | [node-and-prototype.md](node-and-prototype.md) |
+| Smart contract challenge (EIP-1967 proxy, ABI coder v1/v2, CBOR metadata, delegatecall storage, Groth16, transient storage on Solidity 0.8.28-0.8.33) | [web3.md](web3.md) |
 | Banner, header, dependency leak, or version string naming a product (PHP before the October 2026 fix, Next.js / React Server Components, curl, Uvicorn, Gogs, ExifTool, WeasyPrint, Ruby-SAML, PaperCut, Zabbix, Apache, RevSlider) | [cves.md](cves.md) |
-| Confirmed web-heavy and the long exploit catalog is needed (quick references, multi-stage chains, 2025/2026 patterns) | [field-notes.md](field-notes.md) |
-| A Playwright MCP or Burp Suite MCP server is connected (admin-bot reproduction, DOM/console/network inspection, raw requests, Collaborator) | [tools-mcp.md](tools-mcp.md) |
-| Need a `requests` session scaffold, a Burp-Intruder-like fuzzer, header/param spray, or proxying | [python-requests.md](python-requests.md) |
+| Need the one-line catalog across bug classes (quick references, multi-stage chains) | [field-notes.md](field-notes.md) |
+| 2025/2026 pattern checklists (browser trust boundaries, OAuth/OIDC, JWT/JWE, infrastructure) | [modern-web-patterns.md](modern-web-patterns.md) |
+| A Playwright MCP server is connected (admin-bot reproduction, DOM/console/network inspection) | [tools-mcp.md](tools-mcp.md) |
+| A Burp Suite MCP server is connected (approval gates, raw HTTP/1.1 and HTTP/2 requests, proxy history, Collaborator) | [tools-mcp-burp.md](tools-mcp-burp.md) |
+| Need a threaded or async fuzzer, payload processing chain, throttling with 429 handling, header/param spray, or proxying | [python-requests.md](python-requests.md) |
 | Need bulk payloads for XSS/SQLi/SSRF/SSTI/LFI/Command Injection/Upload (requires PAT clone) | [pat-reference.md](pat-reference.md) |
 
 ## Common Chain Shapes

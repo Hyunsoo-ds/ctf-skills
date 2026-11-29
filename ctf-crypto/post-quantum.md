@@ -84,11 +84,8 @@ LWE instance (n,q,m,Xs,Xe)
 
 **Estimator guidance:** `lambda=1` generic; `Bai-Galbraith` when `q` small (`3329`) and `eta` tiny (`2,3`); `estimator` chooses `block_size` vs `hybrid`.
 
-**Cross-link:** For Coppersmith small roots see `advanced-math.md` `hg_matrix(f_coeffs,N,X,beta,m,t) -> IntegerMatrix -> LLL -> sympy Poly` (beta=0.5, monic check, flatter optional).
-
-
+**Cross-link:** For Coppersmith small roots see `coppersmith.md` `hg_matrix(f_coeffs,N,X,beta,m,t) -> IntegerMatrix -> LLL -> sympy Poly` (beta=0.5, monic check, flatter optional).
 
 ---
 
-*Back-link: see `lattice-and-lwe.md` NTRU (G1), GGH (G2), Mersenne AJPS (G3) for lattice construction; Coppersmith `hg_matrix` lives in `advanced-math.md`.*
-
+*Back-link: see `lattice-ntru-ggh-mersenne.md` NTRU (G1), GGH (G2), Mersenne AJPS (G3) for lattice construction; Coppersmith `hg_matrix` lives in `coppersmith.md`.*
