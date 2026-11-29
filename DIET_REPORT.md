@@ -2,6 +2,8 @@
 
 `diet` branch 작업 보고서입니다. 기준 commit은 `main` = `20d182d`, 작업일은 2026-11-27입니다.
 
+> 2026-11-29 이후의 2차 작업(crypto, web, forensics, misc 분류와 작은 정리)은 [`DIET_REPORT_2.md`](DIET_REPORT_2.md)에 있습니다. 이 문서의 5.2절 항목 중 `ctf-misc/ctfd-navigation.md`, field-notes 중복, frontmatter, `ctf-pwn/scripts/`는 그때 처리했습니다.
+
 ## 0. 결과 요약과 검증
 
 - 풀이 에이전트가 읽을 수 있는 skill markdown: **3,571 KB → 2,388 KB** (33% 감소).
