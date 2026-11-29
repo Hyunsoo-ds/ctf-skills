@@ -75,9 +75,9 @@ Conversion: Galois polynomial is the reciprocal of Fibonacci polynomial. Most CT
 | Cipher | State | KSA | PRGA step | Output |
 |--------|-------|-----|-----------|--------|
 | RC4 | `S[256]` | `j=(j+S[i]+K[i%kl])%256` | `j=(j+S[i])%256; swap(S[i],S[j]); t=(S[i]+S[j])%256` | `S[t]` |
-| RC4A | `S1[256],S2[256]` | RC4 KSA on each | Alternate `S1`/`S2`: even steps use `S1`, odd use `S2`; cross `t` uses both | `S_{step%2}[t]` |
-| VMPC | `P[256]` | `P[i]=i; for i: j=(j+P[i]+K[i%kl])%256`<br>`+ 768 extra permutations` | `s=P[(P[P[(s+P[n])%256]]+1)%256]` heavily permuted | `P[(P[P[s]]+1)]` |
-| Spritz | `S[256] + a,i,j,k,w,z` | Spritz state init absorbs key via `absorb` | `a+=w; i+=w; j=k+S[j+S[i]]; k=i+k+S[j]; swap(S[i],S[j]); z=S[j+S[i+S[z+k]]]` | `z` |
+| RC4A | `S1[256],S2[256]` | RC4 KSA on each | `i++; j1+=S1[i]; swap(S1[i],S1[j1])`, then `j2+=S2[i]; swap(S2[i],S2[j2])` | two bytes per `i`, each read from the other array: `S2[S1[i]+S1[j1]]`, then `S1[S2[i]+S2[j2]]` |
+| VMPC | `P[256] + n,s` | `P[i]=i; s=0`; 768 steps of `s=P[(s+P[n]+K[i%kl])%256]; swap(P[n],P[s]); n++` with the key, then 768 more with the IV | `s=P[(s+P[n])%256]`; output; `swap(P[n],P[s]); n++` | `P[(P[P[s]]+1)%256]` |
+| Spritz | `S[256] + a,i,j,k,w,z` | Spritz state init absorbs key via `absorb` | `i+=w; j=k+S[j+S[i]]; k=i+k+S[j]; swap(S[i],S[j]); z=S[j+S[i+S[z+k]]]` | `z` |
 
 **Differential test — which variant is this?**
 
@@ -86,23 +86,23 @@ Submit two keys differing in one byte and compare keystreams. RC4's first few ou
 **Attack per variant:**
 
 - **RC4:** Classic Fluhrer-Mantin-Shamir (FMS) / Klein / second-byte bias. See [RC4 Second-Byte Bias](#rc4-second-byte-bias-distinguisher-hackover-ctf-2015).
-- **RC4A:** Two interleaved RC4s — recover `S1` from even keystream bytes, `S2` from odd bytes independently, then cross-check `t = S1[i]+S1[j1]` vs `S2[i]+S2[j2]`.
-- **VMPC:** Invert 768-round KSA via Z3: `P` is a permutation (`AllDifferent`), `j` update is `(j+P[i]+K[i%kl])`. With known keystream, model as permutation constraints.
+- **RC4A:** Two interleaved RC4 states that are not independent: each output byte is read from one array at an index computed from the other (`S2[S1[i]+S1[j1]]`, then `S1[S2[i]+S2[j2]]`), so model both arrays jointly.
+- **VMPC:** Invert 768-round KSA via Z3: `P` is a permutation (`AllDifferent`), the update is `s = P[(s+P[n]+K[i%kl])]`. With known keystream, model as permutation constraints.
 - **Spritz:** Sponge-like — absorb key nibble-by-nibble via shuffle. Known-plaintext yields `z` constraint: `z = S[j + S[i + S[z+k]]]`. Encode full state (a,i,j,k,w,S) as Z3 BitVec 8×258 and `Array(BitVec8, BitVec8)` for `S`, unroll PRGA.
 
 **When to recognize:** Challenge says `RC4` but `S` size is 256×2, or mentions `Spritz`/`VMPC`/`RC4A`, or shows six state variables `a,i,j,k,w,z`. Run the differential test before assuming RC4 — wrong variant wastes hours.
 
 ## eSTREAM Portfolio — Trivium / Grain / Mickey (Reduced-Round Z3)
 
-**Pattern:** Lightweight stream ciphers from eSTREAM: `Trivium` (80-bit key, 80-bit IV, 1152 init clocks), `Grain` (80-bit key variants 128a/128), `Mickey` (80-bit key, 211/260-bit state). CTF gives reduced initialization rounds (e.g., Trivium 300 instead of 1152, Grain 160 instead of 256, Mickey  50 instead of  211) so Z3 can solve.
+**Pattern:** Lightweight stream ciphers from eSTREAM: `Trivium` (80-bit key, 80-bit IV, 1152 init clocks), `Grain` (80-bit key variants 128a/128), `Mickey` (80-bit key and 200-bit state; 128-bit key and 320-bit state for MICKEY-128 2.0). CTF gives reduced initialization rounds (e.g., Trivium 300 instead of 1152, Grain 160 instead of 256, Mickey 50 instead of 100) so Z3 can solve.
 
 | Cipher | Key | IV | State | Init clocks | CTF reduced |
 |--------|-----|-----|-------|-------------|-------------|
 | Trivium | 80 | 80 | 288 (93+84+111) | 1152 (4×288) | 200-400 |
 | Grain v1 | 80 | 64 | 160 (80 NFSR+80 LFSR) | 160 | 80 |
-| Grain-128a | 128 | 96 | 256 | 320 | 160 |
-| Mickey 2.0 | 80 | 80 | 211 (100 R +111 S) | 211 | 50-100 |
-| Mickey-128 2.0 | 128 | 128 | 260 | 260 | 80-120 |
+| Grain-128a | 128 | 96 | 256 | 256 | 160 |
+| Mickey 2.0 | 80 | 0-80 | 200 (100 R + 100 S) | IV bits + 80 key bits + 100 preclock | 50-100 |
+| Mickey-128 2.0 | 128 | 0-128 | 320 (160 R + 160 S) | IV bits + 128 key bits + 160 preclock | 80-120 |
 
 **Trivium — structure and reduced-init Z3:**
 
@@ -122,12 +122,12 @@ Note: Trivium init is fully linear except the three `AND` gates (`s90&s91` etc).
 
 **Grain — 80-bit and 128-bit variants:**
 
-Grain uses LFSR + NFSR + filter `h(x)`. Init loads key into NFSR, IV into LFSR (pad 1), then clocks 160 (Grain-v1) or 320 (Grain-128a) times feeding output back into both registers.
+Grain uses LFSR + NFSR + filter `h(x)`. Init loads key into NFSR, IV into LFSR (pad 1), then clocks 160 (Grain-v1) or 256 (Grain-128a) times feeding output back into both registers.
 
 **Checklist — when facing Trivium/Grain/Mickey:**
 
 1. Read spec: confirm key/IV sizes and state layout. CTF almost always tells you the cipher name or shows the three-register shift in source.
-2. Count init clocks in the binary/source — if `1152`/`160`/`320`/`211`/`260` appears verbatim, it's full-round (likely not Z3). If you see `for _ in range(300)` or `160`, it's reduced.
+2. Count init clocks in the binary/source — if `1152` (Trivium), `160` (Grain v1, MICKEY-128 2.0 preclock), `256` (Grain-128a) or `100` (MICKEY 2.0 preclock) appears verbatim, it's full-round (likely not Z3). If you see `for _ in range(300)` or `160`, it's reduced.
 3. Check how much keystream you get — need `>= key_bits * 1.2` equations to overdetermine.
 4. Model in Z3: `BitVec(1)` per state bit, `&` for AND, `^` for XOR. Unroll `reduced_clocks + len(keystream)` exactly. Use `Array` if state is `S[256]`-style.
 5. If Z3 hangs — try `Tactic('bv').solver()` or `SolverFor('QF_BV')`, and reduce init further by binary searching `reduced_clocks`.

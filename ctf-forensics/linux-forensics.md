@@ -128,8 +128,9 @@ cewl http://target:8080 -d 2 -m 5 -w cewl_words.txt
 # Add theme-related keywords manually
 echo -e "expectopatronum\nharrypotter\nalohomora" >> cewl_words.txt
 
-# Crack with hashcat (Argon2 = mode 13400)
-hashcat -m 13400 hash.txt cewl_words.txt
+# Crack with hashcat: KDBX v4 needs hashcat 7.1.0+ (-m 34300 Argon2, -m 34301 AES-KDF);
+# -m 13400 only handles KDBX v2/v3
+hashcat -m 34300 hash.txt cewl_words.txt
 ```
 
 **Key insight:** Standard `keepass2john` does not support KeePass v4 (KDBX 4.x) databases that use Argon2 key derivation. Use the `ivanmrsulja/keepass2john` fork or `keepass4brute` for v4 support. Generate context-aware wordlists with `cewl` targeting related web services.

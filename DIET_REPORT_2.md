@@ -1347,7 +1347,9 @@ archive 72건, reduce 81건, 옮긴 줄(빈 줄 제외) 2,392줄.
 | `ctf-web/web3.md` | 206-245 | Phantom Market Unresolve + Force-Funding (DiceCTF 2026) | DiceCTF 2026 challenge-specific drain cycle; narrative-heavy but recent and has EIP-6780 / .call gotchas, left whole |
 | `ctf-web/web3.md` | 385-396 | Web3 CTF Tips | Tips mix basics (cast usage, faucets) with facts (contract nonce starts at 1, CREATE address derivation, mapping slot); left whole |
 
-### 5.2 원문에 틀렸을 수 있는 내용 (고치지 않음)
+### 5.2 원문에 틀렸을 수 있는 내용 (작성 시점에는 고치지 않음)
+
+> 이 목록의 live 항목은 이후 확인을 거쳐 일부를 고쳤습니다. 결과는 8절에 있습니다.
 
 판정 중 agent가 기억에 비춰 틀렸다고 지적한 것입니다. 대부분 명세와 대조하지 않은 지적이므로 확인이 필요합니다. 이번 작업은 삭제와 이동만 했고 내용은 고치지 않았습니다.
 
@@ -1379,3 +1381,33 @@ archive 72건, reduce 81건, 옮긴 줄(빈 줄 제외) 2,392줄.
 ## 7. 되돌리는 방법
 
 1차와 같습니다. `archive/<skill>/<파일>`의 `<!-- diet: ... -->` 주석 아래 블록이 절의 원문입니다. 파일 전체는 `git checkout main -- <path>`로 되돌릴 수 있습니다.
+
+## 8. 사실 수정 (후속, 2026-11-29)
+
+5.2절에서 live 파일에 남아 있다고 적은 항목을 하나씩 확인했습니다. 실행이나 문서로 확인된 것만 고쳤고, 확인하지 못한 것은 그대로 뒀습니다. 이 절의 수정은 '삭제와 이동만' 원칙의 예외이며 사용자 요청에 따른 것입니다.
+
+### 8.1 고친 것
+
+| 파일 | 원래 내용 | 고친 내용 | 확인 방법 |
+|------|-----------|-----------|-----------|
+| `ctf-web/server-side.md` (2곳) | `{{7*'7'}}`가 Twig에서 `7777777`, Jinja2에서 `49` | Twig `49`, Jinja2 `7777777` | Jinja2 3.1.6에서 직접 렌더링해 `7777777` 확인, PHP 8.3에서 `7*"7"`이 `49`임을 확인. Kettle의 SSTI whitepaper(Black Hat US 2015)도 같은 값을 적습니다. Twig 자체는 설치돼 있지 않아 실행하지 못했습니다 |
+| `ctf-misc/pyjails.md` | `𝐩`를 U+1D41F로 표기 | U+1D429 | 파일 안의 글자를 Python `unicodedata`로 확인 (U+1D41F는 bold small f) |
+| `ctf-forensics/linux-forensics.md` | hashcat `-m 13400`을 Argon2용이라고 설명 | KDBX v4는 hashcat 7.1.0 이상의 `-m 34300`(Argon2) 또는 `-m 34301`(AES-KDF), `-m 13400`은 KDBX v2/v3 | hashcat 7.1.0 release notes(KDBX v4 추가, 그전에는 v2/v3만 지원), hashcat issue #4614(34300, 34301 모드 이름) |
+| `ctf-crypto/ecc-attacks.md` | cusp `y^2=x^3`에서 `dP=(d^2,d^3)`, `d = y/x` | `dP=(d^-2,d^-3)`, `d = x/y` | 소수체에서 직접 스칼라 곱을 계산해 세 값의 `d`로 확인 |
+| `ctf-crypto/ecc-attacks.md` (2곳) | twist order를 `p+1-#E`, 확인 명령을 `factor(p+1-t)`로 표기 | `2(p+1)-#E`, `factor(p+1+t)` | 작은 소수에서 곡선과 twist의 점 개수를 직접 세어 `#E + #E' = 2p+2` 확인 |
+| `ctf-crypto/stream-ciphers.md` | Grain-128a 초기화 320 clock (표, 본문, checklist) | 256 | Grain-128a 명세를 인용한 문헌(Wikipedia, Lund 대학 자료)의 '256 times without producing keystream' |
+| `ctf-crypto/stream-ciphers.md` | MICKEY 2.0 state 211 bit(100+111), init 211; MICKEY-128 2.0 state 260, init 260 | MICKEY 2.0: 100-bit register 둘(200 bit), preclock 100. MICKEY-128 2.0: 160-bit register 둘(320 bit), preclock 160. IV 길이는 0~80 / 0~128 | ePrint 2014/262의 MICKEY 계열 명세 요약(register 길이 100/160, INIT 알고리즘) |
+| `ctf-crypto/stream-ciphers.md` | VMPC KSA와 PRGA 식 | 설계자 페이지의 식: KSA는 `s=P[s+P[n]+K[i]]; swap` 768회(key, 그다음 IV), PRGA는 `s=P[s+P[n]]`, 출력 `P[P[P[s]]+1]`, swap, `n++`. 공격 메모의 KSA 식도 같이 수정 | vmpcfunction.com의 Table 1, Table 2 |
+| `ctf-crypto/stream-ciphers.md` | Spritz update에 `a+=w` 포함 | `a+=w` 삭제 | Spritz 의사코드를 실은 arXiv 1502.01763의 Update 함수 |
+| `ctf-crypto/stream-ciphers.md` | RC4A가 `S1`, `S2`를 번갈아 쓰고 독립적으로 복구 가능하다는 설명 | 출력이 서로 다른 쪽 배열에서 나옴(`S2[S1[i]+S1[j1]]`, `S1[S2[i]+S2[j2]]`), 두 배열을 함께 모델링해야 함 | RC4A 구조를 설명한 Springer 논문(RC4A와 VMPC 공격, 2005)의 의사코드 |
+| `ctf-crypto/modern-ciphers-4.md` | 인용 'Len–Meyer–Springer', 'Albertini et al. Key-Committing AEAD (2023)' | 'Len, Grubbs, Ristenpart (USENIX Security 2021)', 'Albertini et al. How to Abuse and Fix Authenticated Encryption Without Key Commitment (USENIX Security 2022)' | USENIX 발표 페이지 |
+| `ctf-crypto/modern-ciphers-4.md` | sponge 표의 Sparkle 행: rate 256, capacity 128, 10/7 step | Esch256은 Sparkle384 위에서 rate 128, capacity 256, 11(big)/7(slim) step. Sparkle256은 10/7 | Sparkle 공식 페이지의 step 수, 구현 문서의 Esch256 rate 16 byte. capacity 256은 384-128로 계산한 값 |
+| `ctf-crypto/rsa-attacks.md` | `modern-ciphers.md:409`를 줄 번호로 인용 (2곳) | 줄 번호 인용 삭제 | 가리키던 절이 archive로 가서 live 파일에 없음 |
+
+### 8.2 확인하지 못해 그대로 둔 것
+
+- `ctf-crypto/modern-ciphers-4.md`: partitioning oracle을 lattice로 푼다는 서술과 세 번째 인용('Grubbs et al. Contrived Ciphertext Splitting'). 해당 제목의 논문을 찾지 못했습니다. Sparkle 행의 padding(`0x1F`), 같은 절의 'Sparkle ARX `0x9e3779b9`'와 'Ascon/Esch are BE words'도 확인하지 못했습니다. Ascon 행은 명세와 대조하지 않았습니다.
+- `ctf-crypto/stream-ciphers.md`: 'VMPC 첫 byte는 uniform, Spritz에는 RC4 bias가 없다'는 구분 실험 설명, Spritz 공격 메모, 표의 'CTF reduced' 열.
+- `ctf-forensics/linux-forensics.md`: `ivanmrsulja/keepass2john` fork가 만드는 hash가 hashcat 34300 형식과 맞는지는 확인하지 않았습니다. 모드 번호만 고쳤습니다.
+- 1차 보고서(`DIET_REPORT.md` 5.2절)의 pwn 항목은 이번 범위가 아니라 건드리지 않았습니다: `kernel-bypass.md`의 CET Shadow Stack 절, `.fini_array`와 Full RELRO, `argv[0]` stack-smash leak.
+

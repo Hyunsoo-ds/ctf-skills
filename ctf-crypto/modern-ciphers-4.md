@@ -132,7 +132,7 @@ except ImportError:
 
 **Splitting workflow:** (1) harvest error partition (timing/status) to identify committing vs non-committing AEAD; (2) build lattice for truncated-tag equations (dimension = number of passwords, entries = GHASH/Poly1305 coefficients); (3) reduce (LLL/BKZ) — short vector gives ciphertext bytes valid under many keys; (4) submit once, server's partitioned error leaks which key matched. Mitigation: use key-committing AEAD (`AES-GCM-SIV` with $tag=H(key,nonce,ad,pt)$ or `H(key)` in AD) and constant-time single error `decryption failed`.
 
-**References:** Len–Meyer–Springer *Partitioning Oracle Attacks* (USENIX 2021), Albertini et al. *Key-Committing AEAD* (2023), Grubbs et al. *Contrived Ciphertext Splitting* — lattice/BDD for $t$-bit truncated tags. See [lattice-and-lwe.md](lattice-and-lwe.md) for LLL/BKZ/Babai details.
+**References:** Len, Grubbs, Ristenpart *Partitioning Oracle Attacks* (USENIX Security 2021), Albertini et al. *How to Abuse and Fix Authenticated Encryption Without Key Commitment* (USENIX Security 2022), Grubbs et al. *Contrived Ciphertext Splitting* — lattice/BDD for $t$-bit truncated tags. See [lattice-and-lwe.md](lattice-and-lwe.md) for LLL/BKZ/Babai details.
 
 ---
 
@@ -147,7 +147,7 @@ except ImportError:
 | Ascon-128 / Ascon-128a (CAESAR/NIST LWC) | 320 | 64 / 128 | 256 / 192 | 12 (init/final) + 6/8 (bulk) | `0x80…0` (`1` + zeros) | BE bytes | $p^a=12$, $p^b=6$ (128) or $8$ (128a) |
 | Ascon-Hash-256 | 320 | 64 | 256 | 12 | `0x80…0` | BE | Same perm, hash mode |
 | Gimli (NIST LWC finalist) | 384 | 128 (r=16B) | 256 | 24 (SP-box) | `0x1F…0x80` (frame bits) | LE words | $f=384$, 6 SP-box rounds $\times 4$ |
-| Sparkle-256 / Esch256 (SPARKLE) | 384 (6$\times$64) | 256 (Esch) | 128 | 10 (big) / 7 (slim) | `0x1F` domain sep | LE limbs | ARX, $2^{130}-$like? capacity $c=128$ |
+| Sparkle384 / Esch256 (SPARKLE) | 384 (6$\times$64) | 128 (Esch256) | 256 | 11 (big) / 7 (slim) | `0x1F` domain sep | LE limbs | ARX (Alzette); Sparkle256 uses 10 (big) / 7 (slim) steps |
 
 **Padding distinction (critical for offline hash):**
 
