@@ -2,8 +2,8 @@
 name: ctf-reverse
 description: Provides reverse engineering techniques for CTF challenges. Use when the main job is to understand how a compiled, obfuscated, packed, or virtualized target works before exploiting or solving it, including binaries, APKs, WASM, firmware, custom VMs, bytecode, game clients, malware-like loaders, and anti-debug or anti-analysis logic. Do not use it when the vulnerability is already understood and the remaining task is exploitation; use pwn instead. Do not use it for pure web workflows, log or disk forensics, or standalone crypto problems unless reversing the implementation is the real blocker.
 license: MIT
-compatibility: Requires filesystem-based agent (Claude Code or similar) with bash, Python 3, and internet access for tool installation.
-allowed-tools: Bash Read Write Edit Glob Grep Task WebFetch WebSearch
+compatibility: Requires filesystem-based agent (Claude Code or similar) with bash and Python 3.
+allowed-tools: Bash Read Write Edit Glob Grep Task
 metadata:
   user-invocable: "false"
   author: Lukasz Jagiello
@@ -87,4 +87,4 @@ which slice you read — never let an unread tail become a negative conclusion.
 | Go binary (`embed.FS`, GoReSym), Rust `Vec` layout, D language, C++ standard library layouts, Nuitka-compiled Python | [languages-compiled.md](languages-compiled.md) |
 | macOS/iOS (Swift runtime layout, code signing, dyld shared cache); RTOS firmware fingerprints; Unreal Engine `FString`; RISC-V under QEMU with GLIBC version patching; Moxie ISA; Unity APK patching, Il2CppDumper | [platforms.md](platforms.md) |
 | HD44780 LCD GPIO trace; AArch64 LDP-gadget ROP; MIPS64 OCTEON coprocessor 2; EFM32 MMIO; Game Boy ROM; KVM guest via ioctl; Coreboot ROM | [platforms-hardware.md](platforms-hardware.md) |
-| Target type known after triage and one-line notes are enough (binary types, VM analysis, CTF case notes) | [field-notes.md](field-notes.md) |
+| `.pyc` header size by Python version; WASM to C (`wasm2c`) or patched WAT; UPX that will not unpack; Tauri desktop app; xorshift shift constants | [field-notes.md](field-notes.md) |

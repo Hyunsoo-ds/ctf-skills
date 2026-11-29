@@ -2,8 +2,8 @@
 name: ctf-misc
 description: Provides miscellaneous CTF challenge techniques for problems that do not cleanly fit the main categories. Use for encoding puzzles, pyjails, bash jails, RF/SDR, DNS oddities, unicode tricks, esoteric languages, QR or audio puzzles, constraint solving, game theory, unusual sandbox escapes, and hybrid logic puzzles. Prefer a more specific skill first when the challenge is mainly web, pwn, reverse, forensics, malware, OSINT, or crypto. Treat this as the fallback skill for genuine cross-category or edge-case challenges, not the default starting point.
 license: MIT
-compatibility: Requires filesystem-based agent (Claude Code or similar) with bash, Python 3, and internet access for tool installation.
-allowed-tools: Bash Read Write Edit Glob Grep Task WebFetch WebSearch Skill
+compatibility: Requires filesystem-based agent (Claude Code or similar) with bash and Python 3.
+allowed-tools: Bash Read Write Edit Glob Grep Task Skill
 metadata:
   user-invocable: "false"
   author: Lukasz Jagiello
@@ -69,4 +69,3 @@ Index for miscellaneous CTF challenges. Match what you observe to a row and read
 | List of float32 numbers hiding bytes; CSV numeric values (48-126); characters shifted on a QWERTY layout; angular/geometric symbols (Pigpen); cipher to identify | [field-notes.md](field-notes.md) |
 | MAC = `SHA-256(SECRET \|\| msg)`; hash constants `0x67452301`, `0x6a09e667`, `0xC6A4A7935BD1E995` | [field-notes.md](field-notes.md) |
 | USB HID mouse traffic over an on-screen keyboard; video of a 3D printer; source code with a hidden command prefix; flags in Discord metadata | [field-notes.md](field-notes.md) |
-| CTFd platform API (challenge listing, file download) | [ctfd-navigation.md](ctfd-navigation.md) |

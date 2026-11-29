@@ -2,8 +2,8 @@
 name: ctf-pwn
 description: Provides binary exploitation techniques for CTF challenges. Use when you already have a vulnerable native target or service and need to turn memory corruption or low-level primitives into code execution or privilege escalation, such as buffer overflows, format strings, heap bugs, ROP, ret2libc, shellcode, kernel exploitation, seccomp bypass, sandbox escape, or Windows/Linux exploit chains. Do not use it when the main blocker is understanding what the binary does; use reverse engineering first. Do not use it for pure web bugs, disk or packet forensics, or standalone crypto/math challenges.
 license: MIT
-compatibility: Requires filesystem-based agent (Claude Code or similar) with bash, Python 3, and internet access for tool installation.
-allowed-tools: Bash Read Write Edit Glob Grep Task WebFetch WebSearch
+compatibility: Requires filesystem-based agent (Claude Code or similar) with bash and Python 3.
+allowed-tools: Bash Read Write Edit Glob Grep Task
 metadata:
   user-invocable: "false"
   author: Lukasz Jagiello
@@ -71,5 +71,6 @@ Index for binary exploitation (pwn) CTF challenges. Match what you observe (prot
 | Kernel UAF or race: tty_struct kROP, userfaultfd, SLUB freelist hardening, cross-cache, PTE overlap, `MADV_DONTNEED` race window, `addr_limit` left at KERNEL_DS, custom binfmt loader; kernel 6.18+ (SLUB sheaves, no per-CPU partial lists from 7.0); refcount-only UAF to page UAF via invalid `kfree`; slab page slack | [kernel-techniques.md](kernel-techniques.md) |
 | Kernel mitigations: KASLR/FGKASLR, KPTI (trampoline, signal handler), SMEP/SMAP (CR4 pinning), CET shadow stack/IBT; GDB module debugging; virtio-9p workflow; symbols without CONFIG_KALLSYMS_ALL | [kernel-bypass.md](kernel-bypass.md) |
 | Kernel subsystem or driver bug: eBPF verifier, io_uring PBUF_RING (CVE-2024-0582), kmalloc size mismatch, ACPI DSDT, I/O port hypercalls, ARM `set_fs` (CVE-2015-8966) | [kernel-subsystems.md](kernel-subsystems.md) |
-| Confirmed exploitation-heavy and need the one-line notes across heap, seccomp, sandbox, kernel, and Windows | [field-notes.md](field-notes.md) |
 | A WinDbg MCP or IDA/Ghidra MCP server is connected (crash dumps, live breakpoints, `!dh -f` mitigation check, kernel debugging) | [tools-mcp.md](tools-mcp.md) |
+
+Runnable pwntools templates (payload generators): `scripts/ret2libc_two_stage.py`, `scripts/srop_execve.py`, `scripts/seccomp_orw_generator.py`, `scripts/fmtstr_payload_suite.py`, `scripts/shellcraft_asm.py`.

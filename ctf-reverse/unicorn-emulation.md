@@ -61,7 +61,7 @@ Endianness must match the binary or the first instruction is `UC_ERR_INSN_INVALI
 
 ## Mixed-Mode 64 to 32 via retf
 
-Packers use `retf`/`retfq` to switch modes. Unicorn cannot switch mid-run — stop, create a new `Uc` in the target mode, copy state, resume. `retf` pops EIP(4)+CS(2)=6B; `retfq` pops RIP(8)+CS(8)=16B. See [field-notes.md](field-notes.md#unicorn-emulation-complex-state) and [tools.md](tools.md#mixed-mode-64-to-32-switch).
+Packers use `retf`/`retfq` to switch modes. Unicorn cannot switch mid-run — stop, create a new `Uc` in the target mode, copy state, resume. `retf` pops EIP(4)+CS(2)=6B; `retfq` pops RIP(8)+CS(8)=16B. See [tools.md](tools.md#mixed-mode-64-to-32-switch).
 
 ```python
 from unicorn import *
